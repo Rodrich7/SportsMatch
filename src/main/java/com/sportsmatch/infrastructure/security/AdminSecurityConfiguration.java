@@ -23,10 +23,9 @@ public class AdminSecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.GET, "/api/admin/sesion").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/encuentros", "/api/encuentros/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/encuentros/*").hasRole("ADMIN")
+                        .requestMatchers("/api/encuentros", "/api/encuentros/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/encuentros").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/encuentros/*/participantes").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().permitAll())
                 .httpBasic(Customizer.withDefaults())

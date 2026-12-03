@@ -357,7 +357,7 @@ actionButtons.addEventListener("click", async (event) => {
     const requestSequence = lookupSequence;
     button.disabled = true;
     try {
-        const encounter = await requestEncounter(`${apiUrl}/${id}/${button.dataset.action}`, { method: "POST", admin: true });
+        const encounter = await requestEncounter(`${apiUrl}/${id}/${button.dataset.action}`, { method: "POST" });
         if (requestSequence !== lookupSequence) return;
         renderEncounter(encounter);
         showActionNotice(`Estado actualizado: ${encounter.estado.replaceAll("_", " ")}.`);
@@ -410,7 +410,6 @@ resultForm.addEventListener("submit", async (event) => {
     try {
         const encounter = await requestEncounter(`${apiUrl}/${id}/finalizar`, {
             method: "POST",
-            admin: true,
             body: JSON.stringify({ resultado })
         });
         if (requestSequence !== lookupSequence) return;
