@@ -95,6 +95,7 @@ h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
 .details-grid strong { overflow-wrap: anywhere; color: #e4edf9; font-size: 12px; font-weight: 500; }
 .participants-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--border); }
 .participants-row strong { color: #d0def0; font-size: 12px; font-weight: 500; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
 .actions-section { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--border); }
 .action-title { margin: 0 0 10px; color: #91a5c0; font-size: 10px; }
 .action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }

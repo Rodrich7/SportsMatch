@@ -17,6 +17,8 @@ const adminLoginError = document.querySelector("#adminLoginError");
 const adminLoginButton = document.querySelector("#adminLoginButton");
 const adminLogoutButton = document.querySelector("#adminLogoutButton");
 const adminStatusText = document.querySelector("#adminStatusText");
+const shareEncounterButton = document.querySelector("#shareEncounterButton");
+const downloadCardButton = document.querySelector("#downloadCardButton");
 let adminAuthorization = null;
 let currentEncounter = null;
 let lookupSequence = 0;
@@ -370,6 +372,94 @@ waitlistForm.addEventListener("submit", async (event) => {
     }
 });
 
+function createInvitationUrl(encounter) {
+    const url = new URL(window.location.href);
+    url.hash = `encuentro=${encodeURIComponent(encounter.id)}`;
+    return url.toString();
+}
+
+shareEncounterButton.addEventListener("click", async () => {
+    if (!currentEncounter) return;
+    const url = createInvitationUrl(currentEncounter);
+    const text = `${currentEncounter.nombre} · ${currentEncounter.deporte} · ${currentEncounter.cancha}`;
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: currentEncounter.nombre, text, url });
+        } else {
+            await navigator.clipboard.writeText(url);
+            showActionNotice("Enlace de invitación copiado.");
+        }
+    } catch (error) {
+        if (error.name !== "AbortError") showActionNotice("No se pudo compartir el enlace.", true);
+    }
+});
+
+function wrapCanvasText(context, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+    const words = String(text).split(" ");
+    let line = "";
+    let lines = 0;
+    for (const word of words) {
+        const candidate = line ? `${line} ${word}` : word;
+        if (context.measureText(candidate).width > maxWidth && line) {
+            context.fillText(line, x, y);
+            line = word;
+            y += lineHeight;
+            if (++lines >= maxLines) return;
+        } else line = candidate;
+    }
+    if (line && lines < maxLines) context.fillText(line, x, y);
+}
+
+downloadCardButton.addEventListener("click", () => {
+    if (!currentEncounter) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    const context = canvas.getContext("2d");
+    const background = context.createLinearGradient(0, 0, 1200, 630);
+    background.addColorStop(0, "#071326");
+    background.addColorStop(1, "#17477b");
+    context.fillStyle = background;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = "rgba(154,199,255,.3)";
+    context.lineWidth = 2;
+    context.strokeRect(38, 38, 1124, 554);
+    context.fillStyle = "#9ac7ff";
+    context.font = "700 22px Segoe UI, sans-serif";
+    context.fillText("SPORTSMATCH · INVITACIÓN", 76, 102);
+    context.fillStyle = "#f4f8ff";
+    context.font = "700 54px Segoe UI, sans-serif";
+    wrapCanvasText(context, currentEncounter.nombre || "Encuentro deportivo", 76, 200, 1000, 62, 2);
+    context.fillStyle = "#9ac7ff";
+    context.font = "600 30px Segoe UI, sans-serif";
+    context.fillText(currentEncounter.deporte, 76, 324);
+    context.fillStyle = "#e4edf9";
+    context.font = "400 27px Segoe UI, sans-serif";
+    const date = new Date(currentEncounter.fechaHora).toLocaleString("es-PE", {
+        dateStyle: "full", timeStyle: "short", timeZone: "America/Lima"
+    });
+    context.fillText(date, 76, 386);
+    context.fillText(`${currentEncounter.cancha} · Organiza ${currentEncounter.organizador}`, 76, 438);
+    context.fillStyle = "#b8d9ff";
+    context.font = "600 24px Segoe UI, sans-serif";
+    context.fillText(`${currentEncounter.participantes.length}/${currentEncounter.cupoMaximo} participantes · Estado: ${currentEncounter.estado.replaceAll("_", " ")}`, 76, 510);
+    context.fillStyle = "#9ac7ff";
+    context.font = "400 17px Segoe UI, sans-serif";
+    context.fillText("Abre el enlace de invitación para ver los detalles", 76, 555);
+    canvas.toBlob((blob) => {
+        if (!blob) {
+            showActionNotice("No se pudo generar la ficha.", true);
+            return;
+        }
+        const link = document.createElement("a");
+        link.download = `sportsmatch-${currentEncounter.id}.png`;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showActionNotice("Ficha del encuentro descargada.");
+    }, "image/png");
+});
+
 document.querySelector("#cancelEditButton").addEventListener("click", () => {
     editForm.reset();
     editForm.hidden = true;
@@ -574,4 +664,14 @@ availabilitySelect.addEventListener("change", () => {
     actualizarHoraFin();
 });
 loadCatalog();
-loadEncounterList();
+const sharedEncounterId = new URLSearchParams(window.location.hash.slice(1)).get("encuentro");
+loadEncounterList(sharedEncounterId || "").then(() => {
+    if (!sharedEncounterId) return;
+    const exists = Array.from(lookupId.options).some((option) => option.value === sharedEncounterId);
+    if (!exists) {
+        showNotice("El encuentro del enlace no está disponible.", true);
+        return;
+    }
+    lookupId.value = sharedEncounterId;
+    openSelectedEncounter();
+});
