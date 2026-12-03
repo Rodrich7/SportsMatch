@@ -196,7 +196,6 @@ createForm.addEventListener("submit", async (event) => {
     try {
         const encounter = await requestEncounter(apiUrl, {
             method: "POST",
-            admin: true,
             body: JSON.stringify(payload)
         });
         createForm.reset();
