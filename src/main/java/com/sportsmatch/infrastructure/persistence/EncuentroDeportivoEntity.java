@@ -32,6 +32,9 @@ public class EncuentroDeportivoEntity {
     @Column(name = "fecha_hora", nullable = false)
     private LocalDateTime fechaHora;
 
+    @Column(name = "fecha_hora_fin")
+    private LocalDateTime fechaHoraFin;
+
     @Column(nullable = false)
     private String cancha;
 
@@ -62,9 +65,17 @@ public class EncuentroDeportivoEntity {
     EncuentroDeportivoEntity(Long id, String deporte, LocalDateTime fechaHora, String cancha,
                              int cupoMinimo, int cupoMaximo, String organizador, EstadoEncuentro estado,
                              List<String> participantes, String resultado) {
+        this(id, deporte, fechaHora, fechaHora == null ? null : fechaHora.plusHours(1), cancha,
+                cupoMinimo, cupoMaximo, organizador, estado, participantes, resultado);
+    }
+
+    EncuentroDeportivoEntity(Long id, String deporte, LocalDateTime fechaHora, LocalDateTime fechaHoraFin,
+                             String cancha, int cupoMinimo, int cupoMaximo, String organizador,
+                             EstadoEncuentro estado, List<String> participantes, String resultado) {
         this.id = id;
         this.deporte = deporte;
         this.fechaHora = fechaHora;
+        this.fechaHoraFin = fechaHoraFin;
         this.cancha = cancha;
         this.cupoMinimo = cupoMinimo;
         this.cupoMaximo = cupoMaximo;
@@ -77,6 +88,7 @@ public class EncuentroDeportivoEntity {
     Long getId() { return id; }
     String getDeporte() { return deporte; }
     LocalDateTime getFechaHora() { return fechaHora; }
+    LocalDateTime getFechaHoraFin() { return fechaHoraFin; }
     String getCancha() { return cancha; }
     int getCupoMinimo() { return cupoMinimo; }
     int getCupoMaximo() { return cupoMaximo; }

@@ -2,14 +2,30 @@
   "info": {
     "_postman_id": "d1ed8542-1ac2-47e4-9285-2eb88654fd12",
     "name": "SportsMatch API - flujo básico",
-    "description": "Prueba inicial de creación, consulta, apertura de inscripciones y validación de participante duplicado. Ejecutar las solicitudes en orden contra la API local.",
+    "description": "Prueba del flujo de encuentros. Las operaciones de administración usan Basic Auth con adminUsername y adminPassword; el catálogo, consultas e inscripciones son públicos.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "encuentroId", "value": "" }
+    { "key": "encuentroId", "value": "" },
+    { "key": "adminUsername", "value": "admin" },
+    { "key": "adminPassword", "value": "SportsMatchLocalAdmin!" }
   ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{adminUsername}}", "type": "string" },
+      { "key": "password", "value": "{{adminPassword}}", "type": "string" }
+    ]
+  },
   "item": [
+    {
+      "name": "0. Consultar deportes y canchas disponibles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/catalogo"
+      }
+    },
     {
       "name": "1. Crear encuentro",
       "event": [
@@ -36,7 +52,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"Fútbol\",\n  \"fechaHora\": \"2099-05-10T18:00:00\",\n  \"cancha\": \"Cancha Postman\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman\"\n}",
+          "raw": "{\n  \"deporte\": \"Fútbol\",\n  \"fechaHora\": \"2099-05-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-05-10T20:00:00\",\n  \"cancha\": \"Cancha Central\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
@@ -230,7 +246,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"Vóley\",\n  \"fechaHora\": \"2099-06-10T18:00:00\",\n  \"cancha\": \"Cancha Postman Cancelación\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 4,\n  \"organizador\": \"Prueba Postman Cancelación\"\n}",
+          "raw": "{\n  \"deporte\": \"Vóley\",\n  \"fechaHora\": \"2099-06-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-06-10T20:00:00\",\n  \"cancha\": \"Cancha Norte\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 4,\n  \"organizador\": \"Prueba Postman Cancelación\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
@@ -300,7 +316,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"\",\n  \"fechaHora\": \"2099-05-10T18:00:00\",\n  \"cancha\": \"Cancha Postman\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman\"\n}",
+          "raw": "{\n  \"deporte\": \"\",\n  \"fechaHora\": \"2099-05-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-05-10T20:00:00\",\n  \"cancha\": \"Cancha Central\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
@@ -348,7 +364,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"Fútbol\",\n  \"fechaHora\": \"2099-07-10T18:00:00\",\n  \"cancha\": \"Cancha Postman Cupos\",\n  \"cupoMinimo\": 3,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman Cupos\"\n}",
+          "raw": "{\n  \"deporte\": \"Fútbol\",\n  \"fechaHora\": \"2099-07-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-07-10T20:00:00\",\n  \"cancha\": \"Cancha Central\",\n  \"cupoMinimo\": 3,\n  \"cupoMaximo\": 2,\n  \"organizador\": \"Prueba Postman Cupos\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
@@ -380,7 +396,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"Básquet\",\n  \"fechaHora\": \"2099-08-10T18:00:00\",\n  \"cancha\": \"Cancha Postman Estado\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 3,\n  \"organizador\": \"Prueba Postman Estado\"\n}",
+          "raw": "{\n  \"deporte\": \"Básquet\",\n  \"fechaHora\": \"2099-08-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-08-10T20:00:00\",\n  \"cancha\": \"Cancha Sur\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 3,\n  \"organizador\": \"Prueba Postman Estado\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
@@ -434,7 +450,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deporte\": \"Tenis\",\n  \"fechaHora\": \"2099-09-10T18:00:00\",\n  \"cancha\": \"Cancha Postman Capacidad\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 1,\n  \"organizador\": \"Prueba Postman Capacidad\"\n}",
+          "raw": "{\n  \"deporte\": \"Tenis\",\n  \"fechaHora\": \"2099-09-10T18:00:00\",\n  \"fechaHoraFin\": \"2099-09-10T20:00:00\",\n  \"cancha\": \"Cancha Central\",\n  \"cupoMinimo\": 1,\n  \"cupoMaximo\": 1,\n  \"organizador\": \"Prueba Postman Capacidad\"\n}",
           "options": { "raw": { "language": "json" } }
         },
         "url": "{{baseUrl}}/api/encuentros"
