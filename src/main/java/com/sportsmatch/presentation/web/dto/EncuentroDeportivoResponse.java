@@ -7,6 +7,7 @@ import java.util.List;
 
 public record EncuentroDeportivoResponse(
         Long id,
+        String nombre,
         String deporte,
         LocalDateTime fechaHora,
         LocalDateTime fechaHoraFin,

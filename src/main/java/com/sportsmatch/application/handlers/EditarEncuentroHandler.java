@@ -21,15 +21,15 @@ public class EditarEncuentroHandler {
         Optional<EncuentroDeportivo> encontrado = encuentros.buscarPorId(comando.encuentroId());
         encontrado.ifPresent(encuentro -> {
             EncuentroDeportivo propuesta = EncuentroDeportivo.restaurar(encuentro.getId(),
-                    encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(),
+                    encuentro.getNombre(), encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(),
                     encuentro.getCancha(), encuentro.getCupoMinimo(), encuentro.getCupoMaximo(),
                     encuentro.getOrganizador(), encuentro.getEstado(), encuentro.getParticipantes(),
                     encuentro.getResultado());
-            propuesta.actualizar(comando.deporte(), comando.fechaHora(), comando.fechaHoraFin(),
+            propuesta.actualizar(comando.nombre(), comando.deporte(), comando.fechaHora(), comando.fechaHoraFin(),
                     comando.cancha(), comando.cupoMinimo(), comando.cupoMaximo(),
                     comando.organizador(), comando.participantes());
             DisponibilidadEncuentros.validar(encuentros.listarTodos(), propuesta, encuentro.getId());
-            encuentro.actualizar(comando.deporte(), comando.fechaHora(), comando.fechaHoraFin(),
+            encuentro.actualizar(comando.nombre(), comando.deporte(), comando.fechaHora(), comando.fechaHoraFin(),
                     comando.cancha(), comando.cupoMinimo(), comando.cupoMaximo(),
                     comando.organizador(), comando.participantes());
             encuentros.guardar(encuentro);

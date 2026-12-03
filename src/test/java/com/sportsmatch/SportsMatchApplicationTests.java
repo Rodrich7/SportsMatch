@@ -121,7 +121,7 @@ class SportsMatchApplicationTests {
         );
 
         ResponseEntity<EncuentroDeportivoResponse> respuesta = controller.crear(
-                new CrearEncuentroRequest("Vóley", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
+                new CrearEncuentroRequest("Vóley del sábado", "Vóley", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
                         "Cancha Norte", 8, 12, "Carla")
         );
         Long generatedId = respuesta.getBody().id();
@@ -140,7 +140,7 @@ class SportsMatchApplicationTests {
         assertEquals("8-6", controller.obtener(generatedId).resultado());
 
         Long encuentroCanceladoId = controller.crear(
-                new CrearEncuentroRequest("Básquet", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
+                new CrearEncuentroRequest("Básquet por la tarde", "Básquet", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
                         "Cancha Sur", 6, 10, "Diego")
         ).getBody().id();
         assertEquals(EstadoEncuentro.CANCELADO, controller.cancelar(encuentroCanceladoId).estado());
@@ -167,7 +167,7 @@ class SportsMatchApplicationTests {
         @Override
         public EncuentroDeportivo guardarNuevo(EncuentroDeportivo encuentro) {
             EncuentroDeportivo asignado = EncuentroDeportivo.restaurar(ids.getAndIncrement(),
-                    encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(), encuentro.getCancha(),
+                    encuentro.getNombre(), encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(), encuentro.getCancha(),
                     encuentro.getCupoMinimo(), encuentro.getCupoMaximo(), encuentro.getOrganizador(),
                     encuentro.getEstado(), encuentro.getParticipantes(), encuentro.getResultado());
             encuentros.put(asignado.getId(), asignado);

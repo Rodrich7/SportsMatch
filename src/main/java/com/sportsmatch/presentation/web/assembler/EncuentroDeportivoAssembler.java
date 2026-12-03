@@ -10,6 +10,7 @@ public class EncuentroDeportivoAssembler {
     public EncuentroDeportivoResponse aRespuesta(EncuentroDeportivo encuentro) {
         return new EncuentroDeportivoResponse(
                 encuentro.getId(),
+                encuentro.getNombre(),
                 encuentro.getDeporte(),
                 encuentro.getFechaHora(),
                 encuentro.getFechaHoraFin(),

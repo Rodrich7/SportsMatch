@@ -1,6 +1,5 @@
 const apiUrl = "/api/encuentros";
 const createForm = document.querySelector("#createForm");
-const lookupForm = document.querySelector("#lookupForm");
 const lookupId = document.querySelector("#encuentroId");
 const notice = document.querySelector("#notice");
 const emptyState = document.querySelector("#emptyState");
@@ -91,7 +90,7 @@ async function loadCatalog() {
 
 function encounterLabel(encounter) {
     const start = new Date(encounter.fechaHora).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
-    return `#${encounter.id} · ${encounter.deporte} · ${start} · ${encounter.cancha} · ${encounter.estado.replaceAll("_", " ")}`;
+    return `${encounter.nombre || `Encuentro ${encounter.id}`} · ${start}`;
 }
 
 function actualizarOpcionEncuentro(encounter) {
@@ -126,6 +125,7 @@ function renderEncounter(encounter) {
     currentEncounter = encounter;
     actualizarOpcionEncuentro(encounter);
     document.querySelector("#detalleId").textContent = encounter.id;
+    document.querySelector("#detalleNombre").textContent = encounter.nombre || `Encuentro ${encounter.id}`;
     document.querySelector("#detalleDeporte").textContent = encounter.deporte;
     const formatDateTime = (value) => new Date(value).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" });
     document.querySelector("#detalleFecha").textContent = `${formatDateTime(encounter.fechaHora)} – ${formatDateTime(encounter.fechaHoraFin)}`;
@@ -189,12 +189,13 @@ createForm.addEventListener("submit", async (event) => {
     const minimo = Number(formData.get("cupoMinimo"));
     const maximo = Number(formData.get("cupoMaximo"));
 
+    const nombre = formData.get("nombre").trim();
     const deporte = formData.get("deporte").trim();
     const cancha = formData.get("cancha").trim();
     const organizador = formData.get("organizador").trim();
 
-    if (!deporte || !fechaHora || !cancha || !organizador || !minimo || !maximo) {
-        showNotice("Completa deporte, fecha, duración, cancha, cupos y organizador.", true);
+    if (!nombre || !deporte || !fechaHora || !cancha || !organizador || !minimo || !maximo) {
+        showNotice("Completa nombre, deporte, fecha, duración, cancha, cupos y organizador.", true);
         createForm.querySelector(":invalid")?.focus();
         return;
     }
@@ -219,6 +220,7 @@ createForm.addEventListener("submit", async (event) => {
     }
 
     const payload = {
+        nombre,
         deporte,
         fechaHora,
         fechaHoraFin,
@@ -249,8 +251,7 @@ createForm.addEventListener("submit", async (event) => {
     }
 });
 
-lookupForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+async function openSelectedEncounter() {
     clearNotice();
     const requestSequence = ++lookupSequence;
     const id = lookupId.value.trim();
@@ -273,7 +274,6 @@ lookupForm.addEventListener("submit", async (event) => {
     editForm.reset();
     emptyState.querySelector("p").textContent = "Buscando encuentro…";
     emptyState.querySelector("span:last-child").textContent = "Consultando el encuentro seleccionado.";
-    setSubmitting(lookupForm, true, "Buscar");
     try {
         const encounter = await requestEncounter(`${apiUrl}/${encodeURIComponent(id)}`);
         if (requestSequence !== lookupSequence) return;
@@ -284,13 +284,14 @@ lookupForm.addEventListener("submit", async (event) => {
         emptyState.querySelector("p").textContent = "No se pudo cargar el encuentro.";
         emptyState.querySelector("span:last-child").textContent = "Actualiza la lista e inténtalo otra vez.";
         showNotice(error.message, true);
-    } finally {
-        if (requestSequence === lookupSequence) setSubmitting(lookupForm, false, "Buscar");
     }
-});
+}
+
+lookupId.addEventListener("change", openSelectedEncounter);
 
 editEncounterButton.addEventListener("click", () => {
     if (!currentEncounter || !adminAuthorization) return;
+    editForm.elements.nombre.value = currentEncounter.nombre || `Encuentro ${currentEncounter.id}`;
     editForm.elements.deporte.value = currentEncounter.deporte;
     editForm.elements.fechaHora.value = currentEncounter.fechaHora.slice(0, 16);
     editForm.elements.fechaHoraFin.value = currentEncounter.fechaHoraFin.slice(0, 16);
@@ -319,6 +320,7 @@ editForm.addEventListener("submit", async (event) => {
         return;
     }
     const payload = {
+        nombre: data.get("nombre").trim(),
         deporte: data.get("deporte"),
         fechaHora: inicio,
         fechaHoraFin: fin,

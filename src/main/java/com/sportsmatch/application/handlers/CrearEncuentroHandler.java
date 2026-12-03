@@ -16,7 +16,7 @@ public class CrearEncuentroHandler {
     }
 
     public EncuentroDeportivo manejar(CrearEncuentroCommand comando) {
-        EncuentroDeportivo encuentro = new EncuentroDeportivo(null, comando.deporte(), comando.fechaHora(),
+        EncuentroDeportivo encuentro = new EncuentroDeportivo(null, comando.nombre(), comando.deporte(), comando.fechaHora(),
                 comando.fechaHoraFin(),
                 comando.cancha(), comando.cupoMinimo(), comando.cupoMaximo(), comando.organizador());
         DisponibilidadEncuentros.validar(encuentros.listarTodos(), encuentro, null);

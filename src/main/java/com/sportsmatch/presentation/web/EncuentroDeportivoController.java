@@ -89,7 +89,7 @@ public class EncuentroDeportivoController {
     @PostMapping
     public ResponseEntity<EncuentroDeportivoResponse> crear(@Valid @RequestBody CrearEncuentroRequest solicitud) {
         EncuentroDeportivo encuentro = crearEncuentroHandler.manejar(new CrearEncuentroCommand(
-                solicitud.deporte(), solicitud.fechaHora(), solicitud.fechaHoraFin(), solicitud.cancha(),
+                solicitud.nombre(), solicitud.deporte(), solicitud.fechaHora(), solicitud.fechaHoraFin(), solicitud.cancha(),
                 solicitud.cupoMinimo(), solicitud.cupoMaximo(), solicitud.organizador()
         ));
         return ResponseEntity.status(HttpStatus.CREATED).body(encuentroAssembler.aRespuesta(encuentro));
@@ -110,7 +110,7 @@ public class EncuentroDeportivoController {
     @PutMapping("/{id}")
     public EncuentroDeportivoResponse editar(@PathVariable Long id,
                                             @Valid @RequestBody EditarEncuentroRequest solicitud) {
-        return editarEncuentroHandler.manejar(new EditarEncuentroCommand(id, solicitud.deporte(),
+        return editarEncuentroHandler.manejar(new EditarEncuentroCommand(id, solicitud.nombre(), solicitud.deporte(),
                         solicitud.fechaHora(), solicitud.fechaHoraFin(), solicitud.cancha(),
                         solicitud.cupoMinimo(), solicitud.cupoMaximo(), solicitud.organizador(),
                         solicitud.participantes()))

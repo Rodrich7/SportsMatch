@@ -26,6 +26,9 @@ public class EncuentroDeportivoEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 100)
+    private String nombre;
+
     @Column(nullable = false)
     private String deporte;
 
@@ -73,6 +76,7 @@ public class EncuentroDeportivoEntity {
                              String cancha, int cupoMinimo, int cupoMaximo, String organizador,
                              EstadoEncuentro estado, List<String> participantes, String resultado) {
         this.id = id;
+        this.nombre = "Encuentro " + (id == null ? "deportivo" : id);
         this.deporte = deporte;
         this.fechaHora = fechaHora;
         this.fechaHoraFin = fechaHoraFin;
@@ -85,7 +89,17 @@ public class EncuentroDeportivoEntity {
         this.resultado = resultado;
     }
 
+    EncuentroDeportivoEntity(Long id, String nombre, String deporte, LocalDateTime fechaHora,
+                             LocalDateTime fechaHoraFin, String cancha, int cupoMinimo, int cupoMaximo,
+                             String organizador, EstadoEncuentro estado, List<String> participantes,
+                             String resultado) {
+        this(id, deporte, fechaHora, fechaHoraFin, cancha, cupoMinimo, cupoMaximo,
+                organizador, estado, participantes, resultado);
+        this.nombre = nombre;
+    }
+
     Long getId() { return id; }
+    String getNombre() { return nombre; }
     String getDeporte() { return deporte; }
     LocalDateTime getFechaHora() { return fechaHora; }
     LocalDateTime getFechaHoraFin() { return fechaHoraFin; }
