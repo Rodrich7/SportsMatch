@@ -1,6 +1,7 @@
 package com.sportsmatch.domain.model;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -124,7 +125,7 @@ public class EncuentroDeportivo {
     }
 
     private void validarInicioFuturo(LocalDateTime inicio) {
-        if (!inicio.isAfter(LocalDateTime.now())) {
+        if (!inicio.isAfter(LocalDateTime.now(ZoneId.of("America/Lima")))) {
             throw new IllegalArgumentException("La fecha y hora de inicio deben ser futuras");
         }
     }

@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 
 public final class DisponibilidadEncuentros {
@@ -48,7 +49,7 @@ public final class DisponibilidadEncuentros {
         }
         boolean porCancha = CatalogoDeportivo.tipoReserva(deporteValido) == CatalogoDeportivo.TipoReserva.POR_CANCHA;
         List<LocalDateTime> horarios = new ArrayList<>();
-        LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime ahora = LocalDateTime.now(ZoneId.of("America/Lima"));
         for (LocalTime hora = LocalTime.of(8, 0); !hora.plusHours(duracionHoras).isAfter(LocalTime.of(22, 0)); hora = hora.plusMinutes(30)) {
             LocalDateTime inicio = fecha.atTime(hora);
             LocalDateTime fin = inicio.plusHours(duracionHoras);

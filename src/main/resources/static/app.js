@@ -514,7 +514,7 @@ downloadCardButton.addEventListener("click", () => {
         link.download = `sportsmatch-${currentEncounter.id}.png`;
         link.href = URL.createObjectURL(blob);
         link.click();
-        URL.revokeObjectURL(link.href);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         showActionNotice("Ficha del encuentro descargada.");
     }, "image/png");
 });
