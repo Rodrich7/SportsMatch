@@ -30,6 +30,7 @@ const profileStorageKey = "sportsmatch.profile.v1";
 let adminAuthorization = null;
 let currentEncounter = null;
 let lookupSequence = 0;
+let availabilityRequestSequence = 0;
 
 const actionsByState = {
     BORRADOR: [["abrir-inscripciones", "Abrir inscripciones"], ["cancelar", "Cancelar encuentro"]],
@@ -152,10 +153,13 @@ async function loadCatalog() {
 }
 
 async function actualizarHorariosDisponibles() {
+    const requestSequence = ++availabilityRequestSequence;
     const deporte = createForm.elements.deporte.value;
     const cancha = createForm.elements.cancha.value;
-    const fecha = fechaInput.value;
+    const fecha = dateInput.value;
     const duracionHoras = Number(durationInput.value);
+    fechaInput.value = "";
+    fechaFinInput.value = "";
     if (!deporte || !cancha || !fecha || !Number.isInteger(duracionHoras) || duracionHoras < 1) {
         availabilitySelect.disabled = true;
         availabilitySelect.replaceChildren(new Option("Elige deporte, cancha y fecha primero", ""));
@@ -166,24 +170,24 @@ async function actualizarHorariosDisponibles() {
     const query = new URLSearchParams({
         deporte,
         cancha,
-        fecha: fecha.slice(0, 10),
+        fecha,
         duracionHoras: String(duracionHoras)
     });
     try {
         const slots = await requestEncounter(`${apiUrl}/disponibilidad?${query}`);
+        if (requestSequence !== availabilityRequestSequence) return;
         availabilitySelect.replaceChildren(new Option(
             slots.length ? "Elige un horario disponible" : "No hay horarios libres ese día",
             ""
         ));
         slots.forEach((slot) => {
             const value = slot.slice(0, 16);
-            const time = new Date(slot).toLocaleTimeString("es-PE", {
-                hour: "2-digit", minute: "2-digit", timeZone: "America/Lima"
-            });
+            const time = slot.slice(11, 16);
             availabilitySelect.add(new Option(time, value));
         });
         availabilitySelect.disabled = slots.length === 0;
     } catch (error) {
+        if (requestSequence !== availabilityRequestSequence) return;
         availabilitySelect.replaceChildren(new Option("No se pudo consultar disponibilidad", ""));
         showNotice(`No se pudieron consultar los horarios: ${error.message}`, true);
     }
@@ -305,9 +309,9 @@ createForm.addEventListener("submit", async (event) => {
         createForm.querySelector(":invalid")?.focus();
         return;
     }
-    if (!fechaInput.checkValidity()) {
-        showNotice("La fecha y hora deben ser actuales o futuras.", true);
-        fechaInput.focus();
+    if (!dateInput.checkValidity()) {
+        showNotice("La fecha debe ser actual o futura.", true);
+        dateInput.focus();
         return;
     }
     if (!Number.isInteger(duracionHoras) || duracionHoras < 1 || !fechaHoraFin || fechaHoraFin <= fechaHora) {
@@ -344,6 +348,7 @@ createForm.addEventListener("submit", async (event) => {
         });
         createForm.reset();
         actualizarHoraFin();
+        actualizarHorariosDisponibles();
         resultForm.reset();
         await loadEncounterList(String(encounter.id));
         lookupId.value = String(encounter.id);
@@ -642,12 +647,13 @@ resultForm.addEventListener("submit", async (event) => {
 });
 
 const fechaInput = document.querySelector("#fechaHora");
+const dateInput = document.querySelector("#fechaSeleccionada");
 const fechaFinInput = document.querySelector("#fechaHoraFin");
 const durationInput = document.querySelector("#duracionHoras");
 const availabilitySelect = document.querySelector("#horarioDisponible");
 const ahora = new Date();
 ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
-fechaInput.min = ahora.toISOString().slice(0, 16);
+dateInput.min = ahora.toISOString().slice(0, 10);
 
 profileButton.addEventListener("click", () => {
     const profile = readProfile();
@@ -746,11 +752,9 @@ function actualizarHoraFin() {
     const localFin = new Date(fin.getTime() - fin.getTimezoneOffset() * 60000);
     fechaFinInput.value = localFin.toISOString().slice(0, 16);
 }
-fechaInput.addEventListener("input", actualizarHoraFin);
-fechaInput.addEventListener("change", actualizarHoraFin);
-fechaInput.addEventListener("change", actualizarHorariosDisponibles);
-durationInput.addEventListener("input", actualizarHoraFin);
-durationInput.addEventListener("change", actualizarHoraFin);
+dateInput.addEventListener("input", actualizarHorariosDisponibles);
+dateInput.addEventListener("change", actualizarHorariosDisponibles);
+durationInput.addEventListener("input", actualizarHorariosDisponibles);
 durationInput.addEventListener("change", actualizarHorariosDisponibles);
 createForm.elements.deporte.addEventListener("change", actualizarHorariosDisponibles);
 createForm.elements.cancha.addEventListener("change", actualizarHorariosDisponibles);

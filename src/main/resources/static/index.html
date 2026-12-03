@@ -99,8 +99,18 @@
                     </select>
                 </label>
                 <label class="field field-wide">
-                    <span>Fecha y hora de inicio</span>
-                    <input id="fechaHora" name="fechaHora" type="datetime-local" required>
+                    <span>Cancha</span>
+                    <select name="cancha" required>
+                        <option value="">Cargando canchas…</option>
+                    </select>
+                </label>
+                <label class="field field-wide">
+                    <span>Fecha</span>
+                    <input id="fechaSeleccionada" type="date" required>
+                </label>
+                <label class="field">
+                    <span>Horas de alquiler</span>
+                    <input id="duracionHoras" name="duracionHoras" type="number" min="1" step="1" value="1" required>
                 </label>
                 <label class="field field-wide">
                     <span>Horarios disponibles</span>
@@ -108,19 +118,10 @@
                         <option value="">Elige deporte, cancha y fecha primero</option>
                     </select>
                 </label>
-                <label class="field">
-                    <span>Horas de alquiler</span>
-                    <input id="duracionHoras" name="duracionHoras" type="number" min="1" step="1" value="1" required>
-                </label>
+                <input id="fechaHora" name="fechaHora" type="hidden">
                 <label class="field">
                     <span>Hora de culminación</span>
                     <input id="fechaHoraFin" type="datetime-local" readonly required>
-                </label>
-                <label class="field field-wide">
-                    <span>Cancha</span>
-                    <select name="cancha" required>
-                        <option value="">Cargando canchas…</option>
-                    </select>
                 </label>
                 <label class="field">
                     <span>Cupo mínimo</span>
