@@ -9,6 +9,7 @@ public record EncuentroDeportivoResponse(
         Long id,
         String deporte,
         LocalDateTime fechaHora,
+        LocalDateTime fechaHoraFin,
         String cancha,
         int cupoMinimo,
         int cupoMaximo,

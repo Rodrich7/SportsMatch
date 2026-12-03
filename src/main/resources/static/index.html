@@ -15,7 +15,7 @@
         <span>Sports<span class="brand-accent">Match</span></span>
     </a>
     <div class="topbar-actions">
-        <span id="adminStatus" class="api-status"><span class="status-dot"></span> Modo público</span>
+        <span id="adminStatus" class="api-status"><span class="status-dot"></span><span id="adminStatusText">Modo público</span></span>
         <button id="adminLoginButton" class="button button-secondary" type="button">Acceso administrador</button>
         <button id="adminLogoutButton" class="button button-secondary" type="button" hidden>Cerrar sesión</button>
     </div>
@@ -63,15 +63,23 @@
             <form id="createForm" class="form-grid" novalidate>
                 <label class="field field-wide">
                     <span>Deporte</span>
-                    <input name="deporte" type="text" placeholder="Ej. Fútbol" maxlength="60" required>
+                    <select name="deporte" required>
+                        <option value="">Cargando deportes…</option>
+                    </select>
                 </label>
                 <label class="field field-wide">
-                    <span>Fecha y hora</span>
+                    <span>Fecha y hora de inicio</span>
                     <input id="fechaHora" name="fechaHora" type="datetime-local" required>
                 </label>
                 <label class="field field-wide">
+                    <span>Fecha y hora de culminación</span>
+                    <input id="fechaHoraFin" name="fechaHoraFin" type="datetime-local" required>
+                </label>
+                <label class="field field-wide">
                     <span>Cancha</span>
-                    <input name="cancha" type="text" placeholder="Ej. Cancha Central" maxlength="100" required>
+                    <select name="cancha" required>
+                        <option value="">Cargando canchas…</option>
+                    </select>
                 </label>
                 <label class="field">
                     <span>Cupo mínimo</span>
@@ -122,7 +130,7 @@
                 </div>
                 <h3 id="detalleDeporte"></h3>
                 <div class="details-grid">
-                    <div><span>Fecha y hora</span><strong id="detalleFecha"></strong></div>
+                    <div><span>Horario</span><strong id="detalleFecha"></strong></div>
                     <div><span>Cancha</span><strong id="detalleCancha"></strong></div>
                     <div><span>Organizador</span><strong id="detalleOrganizador"></strong></div>
                     <div><span>Cupos</span><strong id="detalleCupos"></strong></div>
@@ -139,6 +147,19 @@
                     <p class="action-title">Acciones disponibles</p>
                     <div id="actionButtons" class="action-buttons"></div>
                     <div id="actionNotice" class="notice action-notice" role="status" aria-live="polite" hidden></div>
+                    <button id="editEncounterButton" class="button button-secondary edit-encounter-button" type="button" hidden>Editar encuentro</button>
+                    <form id="editForm" class="edit-form form-grid" hidden novalidate>
+                        <label class="field field-wide"><span>Deporte</span><select name="deporte" required></select></label>
+                        <label class="field field-wide"><span>Fecha y hora de inicio</span><input name="fechaHora" type="datetime-local" required></label>
+                        <label class="field field-wide"><span>Fecha y hora de culminación</span><input name="fechaHoraFin" type="datetime-local" required></label>
+                        <label class="field field-wide"><span>Cancha</span><select name="cancha" required></select></label>
+                        <label class="field"><span>Cupo mínimo</span><input name="cupoMinimo" type="number" min="1" required></label>
+                        <label class="field"><span>Cupo máximo</span><input name="cupoMaximo" type="number" min="1" required></label>
+                        <label class="field field-wide"><span>Organizador</span><input name="organizador" maxlength="100" required></label>
+                        <label class="field field-wide"><span>Participantes (uno por línea)</span><textarea name="participantes" rows="4"></textarea></label>
+                        <button class="button button-primary field-wide" type="submit">Guardar cambios</button>
+                        <button id="cancelEditButton" class="button button-secondary field-wide" type="button">Cancelar edición</button>
+                    </form>
                     <form id="participantForm" class="participant-form" hidden>
                         <div class="field">
                             <label for="participante">Inscribir participante</label>

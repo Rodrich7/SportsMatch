@@ -3,6 +3,7 @@ package com.sportsmatch.domain.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class EncuentroDeportivo {
@@ -10,6 +11,7 @@ public class EncuentroDeportivo {
     private Long id;
     private String deporte;
     private LocalDateTime fechaHora;
+    private LocalDateTime fechaHoraFin;
     private String cancha;
     private int cupoMinimo;
     private int cupoMaximo;
@@ -20,10 +22,28 @@ public class EncuentroDeportivo {
 
     public EncuentroDeportivo(Long id, String deporte, LocalDateTime fechaHora, String cancha,
                               int cupoMinimo, int cupoMaximo, String organizador) {
+        this(id, deporte, fechaHora, fechaHora == null ? null : fechaHora.plusHours(1), cancha,
+                cupoMinimo, cupoMaximo, organizador);
+    }
+
+    public EncuentroDeportivo(Long id, String deporte, LocalDateTime fechaHora, LocalDateTime fechaHoraFin,
+                              String cancha, int cupoMinimo, int cupoMaximo, String organizador) {
+        this(id, deporte, fechaHora, fechaHoraFin, cancha, cupoMinimo, cupoMaximo, organizador, true);
+    }
+
+    private EncuentroDeportivo(Long id, String deporte, LocalDateTime fechaHora, LocalDateTime fechaHoraFin,
+                               String cancha, int cupoMinimo, int cupoMaximo, String organizador,
+                               boolean validarCatalogo) {
         this.id = id;
-        this.deporte = validarTexto(deporte, "El deporte es obligatorio");
+        this.deporte = validarCatalogo ? CatalogoDeportivo.validarDeporte(deporte)
+                : validarTexto(deporte, "El deporte es obligatorio");
         this.fechaHora = Objects.requireNonNull(fechaHora, "La fecha y hora son obligatorias");
-        this.cancha = validarTexto(cancha, "La cancha es obligatoria");
+        if (validarCatalogo) {
+            validarInicioFuturo(fechaHora);
+        }
+        this.fechaHoraFin = validarFin(fechaHora, fechaHoraFin);
+        this.cancha = validarCatalogo ? CatalogoDeportivo.validarCancha(cancha)
+                : validarTexto(cancha, "La cancha es obligatoria");
         validarCupos(cupoMinimo, cupoMaximo);
         this.cupoMinimo = cupoMinimo;
         this.cupoMaximo = cupoMaximo;
@@ -42,11 +62,39 @@ public class EncuentroDeportivo {
                                                int cupoMinimo, int cupoMaximo, String organizador,
                                                EstadoEncuentro estado, List<String> participantes, String resultado) {
         EncuentroDeportivo encuentro = new EncuentroDeportivo(
-                id, deporte, fechaHora, cancha, cupoMinimo, cupoMaximo, organizador);
+                id, deporte, fechaHora, fechaHora == null ? null : fechaHora.plusHours(1),
+                cancha, cupoMinimo, cupoMaximo, organizador, false);
         encuentro.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
         encuentro.participantes.addAll(participantes);
         encuentro.resultado = resultado;
         return encuentro;
+    }
+
+    public static EncuentroDeportivo restaurar(Long id, String deporte, LocalDateTime fechaHora,
+                                               LocalDateTime fechaHoraFin, String cancha,
+                                               int cupoMinimo, int cupoMaximo, String organizador,
+                                               EstadoEncuentro estado, List<String> participantes, String resultado) {
+        EncuentroDeportivo encuentro = new EncuentroDeportivo(id, deporte, fechaHora,
+                fechaHoraFin == null ? fechaHora.plusHours(1) : fechaHoraFin,
+                cancha, cupoMinimo, cupoMaximo, organizador, false);
+        encuentro.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
+        encuentro.participantes.addAll(participantes);
+        encuentro.resultado = resultado;
+        return encuentro;
+    }
+
+    private LocalDateTime validarFin(LocalDateTime inicio, LocalDateTime fin) {
+        Objects.requireNonNull(fin, "La hora de culminación es obligatoria");
+        if (!fin.isAfter(inicio)) {
+            throw new IllegalArgumentException("La hora de culminación debe ser posterior a la hora de inicio");
+        }
+        return fin;
+    }
+
+    private void validarInicioFuturo(LocalDateTime inicio) {
+        if (!inicio.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("La fecha y hora de inicio deben ser futuras");
+        }
     }
 
     private String validarTexto(String valor, String mensajeError) {
@@ -72,6 +120,10 @@ public class EncuentroDeportivo {
 
     public LocalDateTime getFechaHora() {
         return fechaHora;
+    }
+
+    public LocalDateTime getFechaHoraFin() {
+        return fechaHoraFin;
     }
 
     public String getCancha() {
@@ -100,6 +152,43 @@ public class EncuentroDeportivo {
 
     public List<String> getParticipantes() {
         return List.copyOf(participantes);
+    }
+
+    public void actualizar(String deporte, LocalDateTime inicio, LocalDateTime fin, String cancha,
+                          int cupoMinimo, int cupoMaximo, String organizador, List<String> nuevosParticipantes) {
+        if (estado == EstadoEncuentro.FINALIZADO || estado == EstadoEncuentro.CANCELADO) {
+            throw new IllegalStateException("No se puede editar un encuentro finalizado o cancelado");
+        }
+        String deporteValidado = CatalogoDeportivo.validarDeporte(deporte);
+        String canchaValidada = CatalogoDeportivo.validarCancha(cancha);
+        Objects.requireNonNull(inicio, "La fecha y hora de inicio son obligatorias");
+        if (!inicio.equals(fechaHora)) {
+            validarInicioFuturo(inicio);
+        }
+        LocalDateTime finValidado = validarFin(inicio, fin);
+        validarCupos(cupoMinimo, cupoMaximo);
+        String organizadorValidado = validarTexto(organizador, "El organizador es obligatorio");
+        if (nuevosParticipantes == null || nuevosParticipantes.size() > cupoMaximo
+                || nuevosParticipantes.size() < cupoMinimo && estado != EstadoEncuentro.BORRADOR
+                && estado != EstadoEncuentro.ABIERTO) {
+            throw new IllegalArgumentException("La lista de participantes no es compatible con los cupos del encuentro");
+        }
+        List<String> participantesValidados = nuevosParticipantes.stream()
+                .map(nombre -> validarTexto(nombre, "El nombre del participante es obligatorio"))
+                .toList();
+        if (participantesValidados.stream().map(nombre -> nombre.toLowerCase(Locale.ROOT)).distinct().count()
+                != participantesValidados.size()) {
+            throw new IllegalArgumentException("No se puede inscribir dos veces al mismo participante");
+        }
+        this.deporte = deporteValidado;
+        this.fechaHora = inicio;
+        this.fechaHoraFin = finValidado;
+        this.cancha = canchaValidada;
+        this.cupoMinimo = cupoMinimo;
+        this.cupoMaximo = cupoMaximo;
+        this.organizador = organizadorValidado;
+        this.participantes.clear();
+        this.participantes.addAll(participantesValidados);
     }
 
     public void inscribirParticipante(String participante) {

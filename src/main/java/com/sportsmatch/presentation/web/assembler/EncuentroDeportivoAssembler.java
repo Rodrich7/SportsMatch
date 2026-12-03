@@ -12,6 +12,7 @@ public class EncuentroDeportivoAssembler {
                 encuentro.getId(),
                 encuentro.getDeporte(),
                 encuentro.getFechaHora(),
+                encuentro.getFechaHoraFin(),
                 encuentro.getCancha(),
                 encuentro.getCupoMinimo(),
                 encuentro.getCupoMaximo(),

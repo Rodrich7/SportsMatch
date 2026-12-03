@@ -24,6 +24,7 @@ public class AdminSecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.GET, "/api/admin/sesion").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/encuentros/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/encuentros/*/participantes").permitAll()
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().permitAll())

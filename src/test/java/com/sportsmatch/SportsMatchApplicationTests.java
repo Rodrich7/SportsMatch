@@ -8,6 +8,7 @@ import com.sportsmatch.application.handlers.CerrarInscripcionesHandler;
 import com.sportsmatch.application.handlers.CancelarEncuentroHandler;
 import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.FinalizarEncuentroHandler;
+import com.sportsmatch.application.handlers.EditarEncuentroHandler;
 import com.sportsmatch.application.handlers.IniciarEncuentroHandler;
 import com.sportsmatch.domain.model.EncuentroDeportivo;
 import com.sportsmatch.domain.model.EstadoEncuentro;
@@ -35,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @SpringBootTest
 class SportsMatchApplicationTests {
 
-    private static final LocalDateTime FECHA_ENCUENTRO = LocalDateTime.of(2026, 10, 20, 18, 0);
+    private static final LocalDateTime FECHA_ENCUENTRO = LocalDateTime.of(2099, 10, 20, 18, 0);
 
     @Test
     void contextLoads() {
@@ -110,6 +111,7 @@ class SportsMatchApplicationTests {
                 new ConfirmarEncuentroHandler(repository),
                 new CrearEncuentroHandler(repository),
                 new FinalizarEncuentroHandler(repository),
+                new EditarEncuentroHandler(repository),
                 new InscribirParticipanteHandler(repository),
                 new IniciarEncuentroHandler(repository),
                 new ObtenerEncuentroPorIdHandler(repository),
@@ -117,7 +119,8 @@ class SportsMatchApplicationTests {
         );
 
         ResponseEntity<EncuentroDeportivoResponse> respuesta = controller.crear(
-                new CrearEncuentroRequest("Vóley", FECHA_ENCUENTRO, "Cancha Norte", 8, 12, "Carla")
+                new CrearEncuentroRequest("Vóley", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
+                        "Cancha Norte", 8, 12, "Carla")
         );
         Long generatedId = respuesta.getBody().id();
         controller.abrirInscripciones(generatedId);
@@ -135,7 +138,8 @@ class SportsMatchApplicationTests {
         assertEquals("8-6", controller.obtener(generatedId).resultado());
 
         Long encuentroCanceladoId = controller.crear(
-                new CrearEncuentroRequest("Básquet", FECHA_ENCUENTRO, "Cancha Sur", 6, 10, "Diego")
+                new CrearEncuentroRequest("Básquet", FECHA_ENCUENTRO, FECHA_ENCUENTRO.plusHours(2),
+                        "Cancha Sur", 6, 10, "Diego")
         ).getBody().id();
         assertEquals(EstadoEncuentro.CANCELADO, controller.cancelar(encuentroCanceladoId).estado());
     }
@@ -154,9 +158,14 @@ class SportsMatchApplicationTests {
         }
 
         @Override
+        public java.util.List<EncuentroDeportivo> listarTodos() {
+            return java.util.List.copyOf(encuentros.values());
+        }
+
+        @Override
         public EncuentroDeportivo guardarNuevo(EncuentroDeportivo encuentro) {
             EncuentroDeportivo asignado = EncuentroDeportivo.restaurar(ids.getAndIncrement(),
-                    encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getCancha(),
+                    encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(), encuentro.getCancha(),
                     encuentro.getCupoMinimo(), encuentro.getCupoMaximo(), encuentro.getOrganizador(),
                     encuentro.getEstado(), encuentro.getParticipantes(), encuentro.getResultado());
             encuentros.put(asignado.getId(), asignado);

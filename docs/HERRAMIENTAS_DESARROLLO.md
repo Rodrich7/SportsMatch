@@ -15,10 +15,22 @@ El workflow `.github/workflows/ci.yml` ya ejecuta `./gradlew build --no-daemon` 
 
 1. Iniciar SportsMatch desde la raíz del proyecto con Java 21: `gradlew.bat bootRun` en Windows o `./gradlew bootRun` en Linux/macOS.
 2. Importar `postman/SportsMatch.postman_collection.json` en Postman.
-3. Abrir **Collection Runner** y ejecutar la colección en orden contra `http://localhost:8080`.
-4. Revisar las aserciones de cada solicitud. La colección genera un ID nuevo al crear el encuentro, así que puede repetirse cada vez que se reinicia el backend.
+3. La colección trae Basic Auth para el usuario local `admin`; al cambiar las variables de entorno del backend, actualizar también `adminUsername` y `adminPassword` en la colección.
+4. Abrir **Collection Runner** y ejecutar la colección en orden contra `http://localhost:8080`.
+5. Revisar las aserciones de cada solicitud. La colección genera un ID nuevo al crear el encuentro, así que puede repetirse cada vez que se reinicia el backend.
 
-Este primer recorrido cubre creación, consulta, apertura de inscripciones, inscripción de un participante y rechazo de una inscripción duplicada. Se pueden agregar más casos después de comprobar esta colección básica.
+El recorrido cubre creación, consulta, cambios de estado, inscripción, rechazo de participantes duplicados y captura del resultado. Las operaciones de administración usan Basic Auth; la consulta y la inscripción permanecen públicas.
+
+## Base de datos PostgreSQL
+
+El perfil `local` (predeterminado) utiliza H2 en memoria para que la aplicación pueda arrancar sin Docker. Los datos de H2 se borran cuando se detiene la aplicación. Para conservarlos en PostgreSQL:
+
+1. Iniciar Docker Desktop y, desde la raíz, ejecutar `docker compose up -d postgres`.
+2. En la configuración de ejecución de IntelliJ, activar `SPRING_PROFILES_ACTIVE=postgres` y definir `ADMIN_USERNAME` y `ADMIN_PASSWORD`.
+3. Ejecutar SportsMatch desde IntelliJ. La aplicación se conecta a `jdbc:postgresql://localhost:5432/sportsmatch`; las variables `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` permiten cambiar esa conexión.
+4. Los encuentros, participantes y resultados se guardan en PostgreSQL. El volumen `sportsmatch_postgres_data` conserva los datos al parar el contenedor. `docker compose down` no borra el volumen; `docker compose down -v` sí lo elimina.
+
+En el catálogo inicial aparecen Fútbol, Vóley, Básquet y Tenis, y las canchas Central, Norte y Sur. Fútbol y Tenis reservan por deporte; Vóley y Básquet reservan por cancha. Cada encuentro guarda fecha y hora de inicio y culminación. La API rechaza horarios superpuestos según esa regla. La edición está disponible para el administrador en encuentros que no estén finalizados ni cancelados.
 
 ## Ramas, issues y Pull Requests
 

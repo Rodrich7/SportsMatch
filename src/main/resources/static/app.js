@@ -8,14 +8,17 @@ const encounterCard = document.querySelector("#encuentroCard");
 const actionButtons = document.querySelector("#actionButtons");
 const participantForm = document.querySelector("#participantForm");
 const resultForm = document.querySelector("#resultForm");
+const editForm = document.querySelector("#editForm");
+const editEncounterButton = document.querySelector("#editEncounterButton");
 const actionNotice = document.querySelector("#actionNotice");
 const adminDialog = document.querySelector("#adminDialog");
 const adminLoginForm = document.querySelector("#adminLoginForm");
 const adminLoginError = document.querySelector("#adminLoginError");
 const adminLoginButton = document.querySelector("#adminLoginButton");
 const adminLogoutButton = document.querySelector("#adminLogoutButton");
-const adminStatus = document.querySelector("#adminStatus");
+const adminStatusText = document.querySelector("#adminStatusText");
 let adminAuthorization = null;
+let currentEncounter = null;
 let lookupSequence = 0;
 
 const actionsByState = {
@@ -65,13 +68,33 @@ async function requestEncounter(url, options = {}) {
     return data;
 }
 
+function setSelectOptions(select, values, label) {
+    select.replaceChildren(new Option(`Selecciona ${label}`, ""));
+    values.forEach((value) => {
+        const option = typeof value === "string" ? new Option(value, value) : new Option(value.nombre, value.nombre);
+        select.add(option);
+    });
+}
+
+async function loadCatalog() {
+    try {
+        const catalog = await requestEncounter("/api/catalogo");
+        setSelectOptions(createForm.elements.deporte, catalog.deportes, "un deporte");
+        setSelectOptions(createForm.elements.cancha, catalog.canchas, "una cancha");
+        setSelectOptions(editForm.elements.deporte, catalog.deportes, "un deporte");
+        setSelectOptions(editForm.elements.cancha, catalog.canchas, "una cancha");
+    } catch (error) {
+        showNotice(`No se pudieron cargar las opciones de deporte y cancha: ${error.message}`, true);
+        createForm.querySelector("button[type='submit']").disabled = true;
+    }
+}
+
 function renderEncounter(encounter) {
+    currentEncounter = encounter;
     document.querySelector("#detalleId").textContent = encounter.id;
     document.querySelector("#detalleDeporte").textContent = encounter.deporte;
-    document.querySelector("#detalleFecha").textContent = new Date(encounter.fechaHora).toLocaleString("es-PE", {
-        dateStyle: "medium",
-        timeStyle: "short"
-    });
+    const formatDateTime = (value) => new Date(value).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" });
+    document.querySelector("#detalleFecha").textContent = `${formatDateTime(encounter.fechaHora)} – ${formatDateTime(encounter.fechaHoraFin)}`;
     document.querySelector("#detalleCancha").textContent = encounter.cancha;
     document.querySelector("#detalleOrganizador").textContent = encounter.organizador;
     document.querySelector("#detalleCupos").textContent = `${encounter.cupoMinimo}–${encounter.cupoMaximo}`;
@@ -91,6 +114,7 @@ function renderActions(state) {
     actionButtons.replaceChildren();
     participantForm.hidden = state !== "ABIERTO";
     resultForm.hidden = state !== "EN_JUEGO";
+    editEncounterButton.hidden = !adminAuthorization || state === "FINALIZADO" || state === "CANCELADO";
 
     const actions = actionsByState[state] || [];
     if (actions.length === 0) {
@@ -125,6 +149,7 @@ createForm.addEventListener("submit", async (event) => {
 
     const formData = new FormData(createForm);
     const fechaHora = formData.get("fechaHora");
+    const fechaHoraFin = formData.get("fechaHoraFin");
     const minimo = Number(formData.get("cupoMinimo"));
     const maximo = Number(formData.get("cupoMaximo"));
 
@@ -133,13 +158,18 @@ createForm.addEventListener("submit", async (event) => {
     const organizador = formData.get("organizador").trim();
 
     if (!deporte || !fechaHora || !cancha || !organizador || !minimo || !maximo) {
-        showNotice("Completa deporte, fecha y hora, cancha, cupos y organizador.", true);
+        showNotice("Completa deporte, inicio y culminación, cancha, cupos y organizador.", true);
         createForm.querySelector(":invalid")?.focus();
         return;
     }
     if (!fechaInput.checkValidity()) {
         showNotice("La fecha y hora deben ser actuales o futuras.", true);
         fechaInput.focus();
+        return;
+    }
+    if (!fechaHoraFin || fechaHoraFin <= fechaHora) {
+        showNotice("La hora de culminación debe ser posterior a la hora de inicio.", true);
+        createForm.elements.fechaHoraFin.focus();
         return;
     }
     if (!Number.isInteger(minimo) || !Number.isInteger(maximo) || minimo < 1 || maximo < 1) {
@@ -155,6 +185,7 @@ createForm.addEventListener("submit", async (event) => {
     const payload = {
         deporte,
         fechaHora,
+        fechaHoraFin,
         cancha,
         cupoMinimo: minimo,
         cupoMaximo: maximo,
@@ -169,6 +200,7 @@ createForm.addEventListener("submit", async (event) => {
             body: JSON.stringify(payload)
         });
         createForm.reset();
+        actualizarLimiteHoraFin();
         resultForm.reset();
         lookupId.value = encounter.id;
         lookupSequence++;
@@ -201,6 +233,8 @@ lookupForm.addEventListener("submit", async (event) => {
     participantForm.hidden = true;
     resultForm.hidden = true;
     resultForm.reset();
+    editForm.hidden = true;
+    editForm.reset();
     emptyState.querySelector("p").textContent = "Buscando encuentro…";
     emptyState.querySelector("span:last-child").textContent = "Consultando el ID en SportsMatch.";
     setSubmitting(lookupForm, true, "Buscar");
@@ -216,6 +250,64 @@ lookupForm.addEventListener("submit", async (event) => {
         showNotice(error.message, true);
     } finally {
         if (requestSequence === lookupSequence) setSubmitting(lookupForm, false, "Buscar");
+    }
+});
+
+editEncounterButton.addEventListener("click", () => {
+    if (!currentEncounter || !adminAuthorization) return;
+    editForm.elements.deporte.value = currentEncounter.deporte;
+    editForm.elements.fechaHora.value = currentEncounter.fechaHora.slice(0, 16);
+    editForm.elements.fechaHoraFin.value = currentEncounter.fechaHoraFin.slice(0, 16);
+    editForm.elements.cancha.value = currentEncounter.cancha;
+    editForm.elements.cupoMinimo.value = currentEncounter.cupoMinimo;
+    editForm.elements.cupoMaximo.value = currentEncounter.cupoMaximo;
+    editForm.elements.organizador.value = currentEncounter.organizador;
+    editForm.elements.participantes.value = currentEncounter.participantes.join("\n");
+    editForm.hidden = false;
+});
+
+document.querySelector("#cancelEditButton").addEventListener("click", () => {
+    editForm.reset();
+    editForm.hidden = true;
+});
+
+editForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentEncounter || !adminAuthorization) return;
+    const data = new FormData(editForm);
+    const inicio = data.get("fechaHora");
+    const fin = data.get("fechaHoraFin");
+    if (fin <= inicio) {
+        showActionNotice("La hora de culminación debe ser posterior a la hora de inicio.", true);
+        editForm.elements.fechaHoraFin.focus();
+        return;
+    }
+    const payload = {
+        deporte: data.get("deporte"),
+        fechaHora: inicio,
+        fechaHoraFin: fin,
+        cancha: data.get("cancha"),
+        cupoMinimo: Number(data.get("cupoMinimo")),
+        cupoMaximo: Number(data.get("cupoMaximo")),
+        organizador: data.get("organizador").trim(),
+        participantes: data.get("participantes").split(/\r?\n/).map((name) => name.trim()).filter(Boolean)
+    };
+    const button = editForm.querySelector("button[type='submit']");
+    button.disabled = true;
+    try {
+        const updated = await requestEncounter(`${apiUrl}/${currentEncounter.id}`, {
+            method: "PUT",
+            admin: true,
+            body: JSON.stringify(payload)
+        });
+        editForm.hidden = true;
+        editForm.reset();
+        renderEncounter(updated);
+        showActionNotice("Encuentro actualizado.");
+    } catch (error) {
+        showActionNotice(error.message, true);
+    } finally {
+        button.disabled = false;
     }
 });
 
@@ -322,9 +414,11 @@ adminLoginForm.addEventListener("submit", async (event) => {
             ? "Usuario o contraseña incorrectos."
             : "No se pudo validar el acceso de administrador.");
         adminAuthorization = authorization;
-        adminStatus.innerHTML = '<span class="status-dot"></span> Administrador conectado';
+        const profile = await response.json();
+        adminStatusText.textContent = `${profile.usuario} · ${profile.rol}`;
         adminLoginButton.hidden = true;
         adminLogoutButton.hidden = false;
+        if (currentEncounter) renderActions(currentEncounter.estado);
         adminLoginForm.reset();
         adminDialog.close();
         showNotice("Sesión de administrador iniciada.");
@@ -338,8 +432,24 @@ adminLoginForm.addEventListener("submit", async (event) => {
 
 adminLogoutButton.addEventListener("click", () => {
     adminAuthorization = null;
-    adminStatus.innerHTML = '<span class="status-dot"></span> Modo público';
+    adminStatusText.textContent = "Modo público";
     adminLoginButton.hidden = false;
     adminLogoutButton.hidden = true;
+    editForm.hidden = true;
+    editForm.reset();
+    if (currentEncounter) renderActions(currentEncounter.estado);
     showNotice("Sesión de administrador cerrada.");
 });
+
+const fechaFinInput = document.querySelector("#fechaHoraFin");
+function actualizarLimiteHoraFin() {
+    fechaFinInput.min = fechaInput.value || "";
+    if (fechaInput.value && (!fechaFinInput.value || fechaFinInput.value <= fechaInput.value)) {
+        const inicio = new Date(fechaInput.value);
+        inicio.setHours(inicio.getHours() + 1);
+        const localEnd = new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000);
+        fechaFinInput.value = localEnd.toISOString().slice(0, 16);
+    }
+}
+fechaInput.addEventListener("change", actualizarLimiteHoraFin);
+loadCatalog();
