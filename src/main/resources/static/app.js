@@ -82,9 +82,48 @@ async function loadCatalog() {
         setSelectOptions(createForm.elements.cancha, catalog.canchas, "una cancha");
         setSelectOptions(editForm.elements.deporte, catalog.deportes, "un deporte");
         setSelectOptions(editForm.elements.cancha, catalog.canchas, "una cancha");
+        actualizarHorariosDisponibles();
     } catch (error) {
         showNotice(`No se pudieron cargar las opciones de deporte y cancha: ${error.message}`, true);
         createForm.querySelector("button[type='submit']").disabled = true;
+    }
+}
+
+async function actualizarHorariosDisponibles() {
+    const deporte = createForm.elements.deporte.value;
+    const cancha = createForm.elements.cancha.value;
+    const fecha = fechaInput.value;
+    const duracionHoras = Number(durationInput.value);
+    if (!deporte || !cancha || !fecha || !Number.isInteger(duracionHoras) || duracionHoras < 1) {
+        availabilitySelect.disabled = true;
+        availabilitySelect.replaceChildren(new Option("Elige deporte, cancha y fecha primero", ""));
+        return;
+    }
+    availabilitySelect.disabled = true;
+    availabilitySelect.replaceChildren(new Option("Buscando horarios libres…", ""));
+    const query = new URLSearchParams({
+        deporte,
+        cancha,
+        fecha: fecha.slice(0, 10),
+        duracionHoras: String(duracionHoras)
+    });
+    try {
+        const slots = await requestEncounter(`${apiUrl}/disponibilidad?${query}`);
+        availabilitySelect.replaceChildren(new Option(
+            slots.length ? "Elige un horario disponible" : "No hay horarios libres ese día",
+            ""
+        ));
+        slots.forEach((slot) => {
+            const value = slot.slice(0, 16);
+            const time = new Date(slot).toLocaleTimeString("es-PE", {
+                hour: "2-digit", minute: "2-digit", timeZone: "America/Lima"
+            });
+            availabilitySelect.add(new Option(time, value));
+        });
+        availabilitySelect.disabled = slots.length === 0;
+    } catch (error) {
+        availabilitySelect.replaceChildren(new Option("No se pudo consultar disponibilidad", ""));
+        showNotice(`No se pudieron consultar los horarios: ${error.message}`, true);
     }
 }
 
@@ -428,6 +467,7 @@ resultForm.addEventListener("submit", async (event) => {
 const fechaInput = document.querySelector("#fechaHora");
 const fechaFinInput = document.querySelector("#fechaHoraFin");
 const durationInput = document.querySelector("#duracionHoras");
+const availabilitySelect = document.querySelector("#horarioDisponible");
 const ahora = new Date();
 ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
 fechaInput.min = ahora.toISOString().slice(0, 16);
@@ -494,7 +534,16 @@ function actualizarHoraFin() {
 }
 fechaInput.addEventListener("input", actualizarHoraFin);
 fechaInput.addEventListener("change", actualizarHoraFin);
+fechaInput.addEventListener("change", actualizarHorariosDisponibles);
 durationInput.addEventListener("input", actualizarHoraFin);
 durationInput.addEventListener("change", actualizarHoraFin);
+durationInput.addEventListener("change", actualizarHorariosDisponibles);
+createForm.elements.deporte.addEventListener("change", actualizarHorariosDisponibles);
+createForm.elements.cancha.addEventListener("change", actualizarHorariosDisponibles);
+availabilitySelect.addEventListener("change", () => {
+    if (!availabilitySelect.value) return;
+    fechaInput.value = availabilitySelect.value;
+    actualizarHoraFin();
+});
 loadCatalog();
 loadEncounterList();

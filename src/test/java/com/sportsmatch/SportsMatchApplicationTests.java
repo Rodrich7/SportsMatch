@@ -5,6 +5,7 @@ import com.sportsmatch.application.handlers.AbrirInscripcionesHandler;
 import com.sportsmatch.application.handlers.InscribirParticipanteHandler;
 import com.sportsmatch.application.handlers.ObtenerEncuentroPorIdHandler;
 import com.sportsmatch.application.handlers.CerrarInscripcionesHandler;
+import com.sportsmatch.application.handlers.ConsultarHorariosDisponiblesHandler;
 import com.sportsmatch.application.handlers.CancelarEncuentroHandler;
 import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.FinalizarEncuentroHandler;
@@ -116,6 +117,7 @@ class SportsMatchApplicationTests {
                 new InscribirParticipanteHandler(repository),
                 new IniciarEncuentroHandler(repository),
                 new ListarEncuentrosHandler(repository),
+                new ConsultarHorariosDisponiblesHandler(repository),
                 new ObtenerEncuentroPorIdHandler(repository),
                 new EncuentroDeportivoAssembler()
         );

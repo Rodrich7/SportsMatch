@@ -10,6 +10,7 @@ import com.sportsmatch.application.commands.EditarEncuentroCommand;
 import com.sportsmatch.application.commands.InscribirParticipanteCommand;
 import com.sportsmatch.application.commands.IniciarEncuentroCommand;
 import com.sportsmatch.application.handlers.CerrarInscripcionesHandler;
+import com.sportsmatch.application.handlers.ConsultarHorariosDisponiblesHandler;
 import com.sportsmatch.application.handlers.CancelarEncuentroHandler;
 import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.CrearEncuentroHandler;
@@ -21,6 +22,7 @@ import com.sportsmatch.application.handlers.IniciarEncuentroHandler;
 import com.sportsmatch.application.handlers.ListarEncuentrosHandler;
 import com.sportsmatch.application.handlers.ObtenerEncuentroPorIdHandler;
 import com.sportsmatch.application.queries.ListarEncuentrosQuery;
+import com.sportsmatch.application.queries.ConsultarHorariosDisponiblesQuery;
 import com.sportsmatch.application.queries.ObtenerEncuentroPorIdQuery;
 import com.sportsmatch.domain.model.EncuentroDeportivo;
 import com.sportsmatch.presentation.web.assembler.EncuentroDeportivoAssembler;
@@ -37,11 +39,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/encuentros")
@@ -57,6 +62,7 @@ public class EncuentroDeportivoController {
     private final InscribirParticipanteHandler inscribirParticipanteHandler;
     private final IniciarEncuentroHandler iniciarEncuentroHandler;
     private final ListarEncuentrosHandler listarEncuentrosHandler;
+    private final ConsultarHorariosDisponiblesHandler consultarHorariosHandler;
     private final ObtenerEncuentroPorIdHandler obtenerEncuentroPorIdHandler;
     private final EncuentroDeportivoAssembler encuentroAssembler;
 
@@ -70,6 +76,7 @@ public class EncuentroDeportivoController {
                                         InscribirParticipanteHandler inscribirParticipanteHandler,
                                         IniciarEncuentroHandler iniciarEncuentroHandler,
                                         ListarEncuentrosHandler listarEncuentrosHandler,
+                                        ConsultarHorariosDisponiblesHandler consultarHorariosHandler,
                                         ObtenerEncuentroPorIdHandler obtenerEncuentroPorIdHandler,
                                         EncuentroDeportivoAssembler encuentroAssembler) {
         this.abrirInscripcionesHandler = abrirInscripcionesHandler;
@@ -82,6 +89,7 @@ public class EncuentroDeportivoController {
         this.inscribirParticipanteHandler = inscribirParticipanteHandler;
         this.iniciarEncuentroHandler = iniciarEncuentroHandler;
         this.listarEncuentrosHandler = listarEncuentrosHandler;
+        this.consultarHorariosHandler = consultarHorariosHandler;
         this.obtenerEncuentroPorIdHandler = obtenerEncuentroPorIdHandler;
         this.encuentroAssembler = encuentroAssembler;
     }
@@ -100,6 +108,15 @@ public class EncuentroDeportivoController {
         return listarEncuentrosHandler.manejar(new ListarEncuentrosQuery()).stream()
                 .map(encuentroAssembler::aRespuesta)
                 .toList();
+    }
+
+    @GetMapping("/disponibilidad")
+    public List<LocalDateTime> consultarHorarios(@RequestParam String deporte,
+                                                  @RequestParam String cancha,
+                                                  @RequestParam LocalDate fecha,
+                                                  @RequestParam int duracionHoras) {
+        return consultarHorariosHandler.manejar(new ConsultarHorariosDisponiblesQuery(
+                deporte, cancha, fecha, duracionHoras));
     }
 
     @GetMapping("/{id}")
