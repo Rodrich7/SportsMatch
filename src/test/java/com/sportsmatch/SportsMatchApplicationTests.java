@@ -10,6 +10,7 @@ import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.FinalizarEncuentroHandler;
 import com.sportsmatch.application.handlers.EditarEncuentroHandler;
 import com.sportsmatch.application.handlers.IniciarEncuentroHandler;
+import com.sportsmatch.application.handlers.ListarEncuentrosHandler;
 import com.sportsmatch.domain.model.EncuentroDeportivo;
 import com.sportsmatch.domain.model.EstadoEncuentro;
 import com.sportsmatch.application.ports.EncuentroDeportivoRepository;
@@ -114,6 +115,7 @@ class SportsMatchApplicationTests {
                 new EditarEncuentroHandler(repository),
                 new InscribirParticipanteHandler(repository),
                 new IniciarEncuentroHandler(repository),
+                new ListarEncuentrosHandler(repository),
                 new ObtenerEncuentroPorIdHandler(repository),
                 new EncuentroDeportivoAssembler()
         );

@@ -25,7 +25,7 @@
     <section class="intro">
         <p class="eyebrow">ORGANIZA · JUEGA · CONECTA</p>
         <h1>El próximo partido<br><span>empieza aquí.</span></h1>
-        <p class="intro-copy">Crea un encuentro deportivo o consulta uno existente por su ID.</p>
+        <p class="intro-copy">Crea un encuentro deportivo o selecciona uno existente desde la lista.</p>
     </section>
 
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -71,9 +71,13 @@
                     <span>Fecha y hora de inicio</span>
                     <input id="fechaHora" name="fechaHora" type="datetime-local" required>
                 </label>
-                <label class="field field-wide">
-                    <span>Fecha y hora de culminación</span>
-                    <input id="fechaHoraFin" name="fechaHoraFin" type="datetime-local" required>
+                <label class="field">
+                    <span>Horas de alquiler</span>
+                    <input id="duracionHoras" name="duracionHoras" type="number" min="1" step="1" value="1" required>
+                </label>
+                <label class="field">
+                    <span>Hora de culminación</span>
+                    <input id="fechaHoraFin" type="datetime-local" readonly required>
                 </label>
                 <label class="field field-wide">
                     <span>Cancha</span>
@@ -104,14 +108,16 @@
                 <div class="step-icon step-icon-muted">02</div>
                 <div>
                     <p class="eyebrow">ENCUENTRO EXISTENTE</p>
-                    <h2>Consultar por ID</h2>
+                    <h2>Buscar encuentro</h2>
                 </div>
             </div>
             <form id="lookupForm" class="lookup-form" novalidate>
                 <label class="field">
-                    <span>ID del encuentro</span>
+                    <span>Encuentro creado</span>
                     <div class="lookup-control">
-                        <input id="encuentroId" name="id" type="number" min="1" step="1" placeholder="Ej. 1" required>
+                        <select id="encuentroId" name="id" required>
+                            <option value="">Cargando encuentros…</option>
+                        </select>
                         <button class="button button-secondary" type="submit" aria-label="Buscar encuentro">Buscar</button>
                     </div>
                 </label>
@@ -120,7 +126,7 @@
             <div id="emptyState" class="empty-state">
                 <span class="empty-symbol" aria-hidden="true">⌕</span>
                 <p>Tu encuentro aparecerá aquí.</p>
-                <span>Créalo o busca uno usando su ID.</span>
+                <span>Créalo o selecciónalo desde la lista.</span>
             </div>
 
             <section id="encuentroCard" class="encounter-card" aria-live="polite" hidden>

@@ -18,7 +18,9 @@ import com.sportsmatch.application.handlers.EditarEncuentroHandler;
 import com.sportsmatch.application.handlers.AbrirInscripcionesHandler;
 import com.sportsmatch.application.handlers.InscribirParticipanteHandler;
 import com.sportsmatch.application.handlers.IniciarEncuentroHandler;
+import com.sportsmatch.application.handlers.ListarEncuentrosHandler;
 import com.sportsmatch.application.handlers.ObtenerEncuentroPorIdHandler;
+import com.sportsmatch.application.queries.ListarEncuentrosQuery;
 import com.sportsmatch.application.queries.ObtenerEncuentroPorIdQuery;
 import com.sportsmatch.domain.model.EncuentroDeportivo;
 import com.sportsmatch.presentation.web.assembler.EncuentroDeportivoAssembler;
@@ -39,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/encuentros")
@@ -53,6 +56,7 @@ public class EncuentroDeportivoController {
     private final EditarEncuentroHandler editarEncuentroHandler;
     private final InscribirParticipanteHandler inscribirParticipanteHandler;
     private final IniciarEncuentroHandler iniciarEncuentroHandler;
+    private final ListarEncuentrosHandler listarEncuentrosHandler;
     private final ObtenerEncuentroPorIdHandler obtenerEncuentroPorIdHandler;
     private final EncuentroDeportivoAssembler encuentroAssembler;
 
@@ -65,6 +69,7 @@ public class EncuentroDeportivoController {
                                         EditarEncuentroHandler editarEncuentroHandler,
                                         InscribirParticipanteHandler inscribirParticipanteHandler,
                                         IniciarEncuentroHandler iniciarEncuentroHandler,
+                                        ListarEncuentrosHandler listarEncuentrosHandler,
                                         ObtenerEncuentroPorIdHandler obtenerEncuentroPorIdHandler,
                                         EncuentroDeportivoAssembler encuentroAssembler) {
         this.abrirInscripcionesHandler = abrirInscripcionesHandler;
@@ -76,6 +81,7 @@ public class EncuentroDeportivoController {
         this.editarEncuentroHandler = editarEncuentroHandler;
         this.inscribirParticipanteHandler = inscribirParticipanteHandler;
         this.iniciarEncuentroHandler = iniciarEncuentroHandler;
+        this.listarEncuentrosHandler = listarEncuentrosHandler;
         this.obtenerEncuentroPorIdHandler = obtenerEncuentroPorIdHandler;
         this.encuentroAssembler = encuentroAssembler;
     }
@@ -87,6 +93,13 @@ public class EncuentroDeportivoController {
                 solicitud.cupoMinimo(), solicitud.cupoMaximo(), solicitud.organizador()
         ));
         return ResponseEntity.status(HttpStatus.CREATED).body(encuentroAssembler.aRespuesta(encuentro));
+    }
+
+    @GetMapping
+    public List<EncuentroDeportivoResponse> listar() {
+        return listarEncuentrosHandler.manejar(new ListarEncuentrosQuery()).stream()
+                .map(encuentroAssembler::aRespuesta)
+                .toList();
     }
 
     @GetMapping("/{id}")
