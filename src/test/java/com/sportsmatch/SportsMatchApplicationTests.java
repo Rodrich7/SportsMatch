@@ -7,6 +7,7 @@ import com.sportsmatch.application.handlers.ObtenerEncuentroPorIdHandler;
 import com.sportsmatch.application.handlers.CerrarInscripcionesHandler;
 import com.sportsmatch.application.handlers.ConsultarHorariosDisponiblesHandler;
 import com.sportsmatch.application.handlers.CancelarEncuentroHandler;
+import com.sportsmatch.application.handlers.AnotarseListaEsperaHandler;
 import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.FinalizarEncuentroHandler;
 import com.sportsmatch.application.handlers.EditarEncuentroHandler;
@@ -115,6 +116,7 @@ class SportsMatchApplicationTests {
                 new FinalizarEncuentroHandler(repository),
                 new EditarEncuentroHandler(repository),
                 new InscribirParticipanteHandler(repository),
+                new AnotarseListaEsperaHandler(repository),
                 new IniciarEncuentroHandler(repository),
                 new ListarEncuentrosHandler(repository),
                 new ConsultarHorariosDisponiblesHandler(repository),
@@ -171,7 +173,7 @@ class SportsMatchApplicationTests {
             EncuentroDeportivo asignado = EncuentroDeportivo.restaurar(ids.getAndIncrement(),
                     encuentro.getNombre(), encuentro.getDeporte(), encuentro.getFechaHora(), encuentro.getFechaHoraFin(), encuentro.getCancha(),
                     encuentro.getCupoMinimo(), encuentro.getCupoMaximo(), encuentro.getOrganizador(),
-                    encuentro.getEstado(), encuentro.getParticipantes(), encuentro.getResultado());
+                    encuentro.getEstado(), encuentro.getParticipantes(), encuentro.getListaEspera(), encuentro.getResultado());
             encuentros.put(asignado.getId(), asignado);
             return asignado;
         }

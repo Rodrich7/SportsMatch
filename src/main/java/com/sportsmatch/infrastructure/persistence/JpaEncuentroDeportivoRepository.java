@@ -47,13 +47,13 @@ public class JpaEncuentroDeportivoRepository implements EncuentroDeportivoReposi
                 encuentro.getFechaHoraFin(),
                 encuentro.getCancha(), encuentro.getCupoMinimo(), encuentro.getCupoMaximo(),
                 encuentro.getOrganizador(), encuentro.getEstado(), encuentro.getParticipantes(),
-                encuentro.getResultado());
+                encuentro.getListaEspera(), encuentro.getResultado());
     }
 
     private EncuentroDeportivo aDominio(EncuentroDeportivoEntity entity) {
         return EncuentroDeportivo.restaurar(entity.getId(), entity.getNombre(), entity.getDeporte(), entity.getFechaHora(),
                 entity.getFechaHoraFin(),
                 entity.getCancha(), entity.getCupoMinimo(), entity.getCupoMaximo(), entity.getOrganizador(),
-                entity.getEstado(), entity.getParticipantes(), entity.getResultado());
+                entity.getEstado(), entity.getParticipantes(), entity.getListaEspera(), entity.getResultado());
     }
 }

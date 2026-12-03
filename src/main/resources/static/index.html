@@ -153,6 +153,10 @@
                     <span>Participantes</span>
                     <strong id="detalleParticipantes"></strong>
                 </div>
+                <div class="participants-row">
+                    <span>Lista de espera</span>
+                    <strong id="detalleListaEspera">Sin personas en espera</strong>
+                </div>
                 <div id="resultadoRow" class="participants-row" hidden>
                     <span>Resultado</span>
                     <strong id="detalleResultado"></strong>
@@ -182,6 +186,16 @@
                                 <input id="participante" name="participante" type="text" maxlength="100"
                                        placeholder="Nombre del participante" required>
                                 <button class="button button-secondary" type="submit">Inscribir</button>
+                            </div>
+                        </div>
+                    </form>
+                    <form id="waitlistForm" class="participant-form" hidden>
+                        <div class="field">
+                            <label for="participanteEspera">El encuentro está lleno. Anotarme a la lista de espera</label>
+                            <div class="lookup-control">
+                                <input id="participanteEspera" name="participante" type="text" maxlength="100"
+                                       placeholder="Tu nombre" required>
+                                <button class="button button-secondary" type="submit">Anotarme</button>
                             </div>
                         </div>
                     </form>

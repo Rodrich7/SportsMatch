@@ -17,9 +17,11 @@ public record EncuentroDeportivoResponse(
         String organizador,
         EstadoEncuentro estado,
         List<String> participantes,
+        List<String> listaEspera,
         String resultado
 ) {
     public EncuentroDeportivoResponse {
         participantes = List.copyOf(participantes);
+        listaEspera = List.copyOf(listaEspera);
     }
 }

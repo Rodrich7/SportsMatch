@@ -62,6 +62,11 @@ public class EncuentroDeportivoEntity {
     @Column(name = "participante", nullable = false)
     private List<String> participantes = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "encuentro_lista_espera", joinColumns = @JoinColumn(name = "encuentro_id"))
+    @Column(name = "participante", nullable = false)
+    private List<String> listaEspera = new ArrayList<>();
+
     protected EncuentroDeportivoEntity() {
     }
 
@@ -98,6 +103,15 @@ public class EncuentroDeportivoEntity {
         this.nombre = nombre;
     }
 
+    EncuentroDeportivoEntity(Long id, String nombre, String deporte, LocalDateTime fechaHora,
+                             LocalDateTime fechaHoraFin, String cancha, int cupoMinimo, int cupoMaximo,
+                             String organizador, EstadoEncuentro estado, List<String> participantes,
+                             List<String> listaEspera, String resultado) {
+        this(id, nombre, deporte, fechaHora, fechaHoraFin, cancha, cupoMinimo, cupoMaximo,
+                organizador, estado, participantes, resultado);
+        this.listaEspera = new ArrayList<>(listaEspera);
+    }
+
     Long getId() { return id; }
     String getNombre() { return nombre; }
     String getDeporte() { return deporte; }
@@ -110,4 +124,5 @@ public class EncuentroDeportivoEntity {
     EstadoEncuentro getEstado() { return estado; }
     String getResultado() { return resultado; }
     List<String> getParticipantes() { return participantes; }
+    List<String> getListaEspera() { return listaEspera; }
 }

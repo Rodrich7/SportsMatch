@@ -2,6 +2,7 @@ package com.sportsmatch.presentation.web;
 
 import com.sportsmatch.application.commands.AbrirInscripcionesCommand;
 import com.sportsmatch.application.commands.CancelarEncuentroCommand;
+import com.sportsmatch.application.commands.AnotarseListaEsperaCommand;
 import com.sportsmatch.application.commands.CerrarInscripcionesCommand;
 import com.sportsmatch.application.commands.ConfirmarEncuentroCommand;
 import com.sportsmatch.application.commands.CrearEncuentroCommand;
@@ -12,6 +13,7 @@ import com.sportsmatch.application.commands.IniciarEncuentroCommand;
 import com.sportsmatch.application.handlers.CerrarInscripcionesHandler;
 import com.sportsmatch.application.handlers.ConsultarHorariosDisponiblesHandler;
 import com.sportsmatch.application.handlers.CancelarEncuentroHandler;
+import com.sportsmatch.application.handlers.AnotarseListaEsperaHandler;
 import com.sportsmatch.application.handlers.ConfirmarEncuentroHandler;
 import com.sportsmatch.application.handlers.CrearEncuentroHandler;
 import com.sportsmatch.application.handlers.FinalizarEncuentroHandler;
@@ -60,6 +62,7 @@ public class EncuentroDeportivoController {
     private final FinalizarEncuentroHandler finalizarEncuentroHandler;
     private final EditarEncuentroHandler editarEncuentroHandler;
     private final InscribirParticipanteHandler inscribirParticipanteHandler;
+    private final AnotarseListaEsperaHandler anotarseListaEsperaHandler;
     private final IniciarEncuentroHandler iniciarEncuentroHandler;
     private final ListarEncuentrosHandler listarEncuentrosHandler;
     private final ConsultarHorariosDisponiblesHandler consultarHorariosHandler;
@@ -74,6 +77,7 @@ public class EncuentroDeportivoController {
                                         FinalizarEncuentroHandler finalizarEncuentroHandler,
                                         EditarEncuentroHandler editarEncuentroHandler,
                                         InscribirParticipanteHandler inscribirParticipanteHandler,
+                                        AnotarseListaEsperaHandler anotarseListaEsperaHandler,
                                         IniciarEncuentroHandler iniciarEncuentroHandler,
                                         ListarEncuentrosHandler listarEncuentrosHandler,
                                         ConsultarHorariosDisponiblesHandler consultarHorariosHandler,
@@ -87,6 +91,7 @@ public class EncuentroDeportivoController {
         this.finalizarEncuentroHandler = finalizarEncuentroHandler;
         this.editarEncuentroHandler = editarEncuentroHandler;
         this.inscribirParticipanteHandler = inscribirParticipanteHandler;
+        this.anotarseListaEsperaHandler = anotarseListaEsperaHandler;
         this.iniciarEncuentroHandler = iniciarEncuentroHandler;
         this.listarEncuentrosHandler = listarEncuentrosHandler;
         this.consultarHorariosHandler = consultarHorariosHandler;
@@ -183,6 +188,15 @@ public class EncuentroDeportivoController {
                                                             @RequestBody InscribirParticipanteRequest solicitud) {
         return inscribirParticipanteHandler.manejar(
                         new InscribirParticipanteCommand(id, solicitud.participante()))
+                .map(encuentroAssembler::aRespuesta)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Encuentro no encontrado"));
+    }
+
+    @PostMapping("/{id}/lista-espera")
+    public EncuentroDeportivoResponse anotarseListaEspera(@PathVariable Long id,
+                                                           @Valid @RequestBody ListaEsperaRequest solicitud) {
+        return anotarseListaEsperaHandler.manejar(
+                        new AnotarseListaEsperaCommand(id, solicitud.participante()))
                 .map(encuentroAssembler::aRespuesta)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Encuentro no encontrado"));
     }

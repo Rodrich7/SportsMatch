@@ -20,6 +20,7 @@ public class EncuentroDeportivo {
     private EstadoEncuentro estado;
     private String resultado;
     private final List<String> participantes = new ArrayList<>();
+    private final List<String> listaEspera = new ArrayList<>();
 
     public EncuentroDeportivo(Long id, String deporte, LocalDateTime fechaHora, String cancha,
                               int cupoMinimo, int cupoMaximo, String organizador) {
@@ -104,6 +105,16 @@ public class EncuentroDeportivo {
         return encuentro;
     }
 
+    public static EncuentroDeportivo restaurar(Long id, String nombre, String deporte, LocalDateTime fechaHora,
+                                               LocalDateTime fechaHoraFin, String cancha, int cupoMinimo,
+                                               int cupoMaximo, String organizador, EstadoEncuentro estado,
+                                               List<String> participantes, List<String> listaEspera, String resultado) {
+        EncuentroDeportivo encuentro = restaurar(id, nombre, deporte, fechaHora, fechaHoraFin, cancha,
+                cupoMinimo, cupoMaximo, organizador, estado, participantes, resultado);
+        encuentro.listaEspera.addAll(listaEspera == null ? List.of() : listaEspera);
+        return encuentro;
+    }
+
     private LocalDateTime validarFin(LocalDateTime inicio, LocalDateTime fin) {
         Objects.requireNonNull(fin, "La hora de culminación es obligatoria");
         if (!fin.isAfter(inicio)) {
@@ -177,6 +188,22 @@ public class EncuentroDeportivo {
         return List.copyOf(participantes);
     }
 
+    public List<String> getListaEspera() { return List.copyOf(listaEspera); }
+
+    public void agregarAListaEspera(String participante) {
+        String nombreParticipante = validarTexto(participante, "El nombre del participante es obligatorio");
+        if (estado != EstadoEncuentro.ABIERTO) {
+            throw new IllegalStateException("La lista de espera solo está disponible con inscripciones abiertas");
+        }
+        if (participantes.size() < cupoMaximo) {
+            throw new IllegalStateException("Todavía hay cupos disponibles; puedes inscribirte directamente");
+        }
+        boolean yaEstaRegistrado = participantes.stream().anyMatch(p -> p.equalsIgnoreCase(nombreParticipante))
+                || listaEspera.stream().anyMatch(p -> p.equalsIgnoreCase(nombreParticipante));
+        if (yaEstaRegistrado) throw new IllegalArgumentException("El participante ya está inscrito o en lista de espera");
+        listaEspera.add(nombreParticipante);
+    }
+
     public void actualizar(String nombre, String deporte, LocalDateTime inicio, LocalDateTime fin, String cancha,
                           int cupoMinimo, int cupoMaximo, String organizador, List<String> nuevosParticipantes) {
         if (estado == EstadoEncuentro.FINALIZADO || estado == EstadoEncuentro.CANCELADO) {
@@ -207,6 +234,9 @@ public class EncuentroDeportivo {
                 != participantesValidados.size()) {
             throw new IllegalArgumentException("No se puede inscribir dos veces al mismo participante");
         }
+        long vacantesPorRetiro = participantes.stream()
+                .filter(actual -> participantesValidados.stream().noneMatch(nuevo -> nuevo.equalsIgnoreCase(actual)))
+                .count();
         this.nombre = nombreValidado;
         this.deporte = deporteValidado;
         this.fechaHora = inicio;
@@ -217,6 +247,10 @@ public class EncuentroDeportivo {
         this.organizador = organizadorValidado;
         this.participantes.clear();
         this.participantes.addAll(participantesValidados);
+        for (long i = 0; i < vacantesPorRetiro && !listaEspera.isEmpty()
+                && this.participantes.size() < cupoMaximo && estado == EstadoEncuentro.ABIERTO; i++) {
+            this.participantes.add(listaEspera.removeFirst());
+        }
     }
 
     public void inscribirParticipante(String participante) {

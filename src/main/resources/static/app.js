@@ -6,6 +6,7 @@ const emptyState = document.querySelector("#emptyState");
 const encounterCard = document.querySelector("#encuentroCard");
 const actionButtons = document.querySelector("#actionButtons");
 const participantForm = document.querySelector("#participantForm");
+const waitlistForm = document.querySelector("#waitlistForm");
 const resultForm = document.querySelector("#resultForm");
 const editForm = document.querySelector("#editForm");
 const editEncounterButton = document.querySelector("#editEncounterButton");
@@ -174,6 +175,9 @@ function renderEncounter(encounter) {
     document.querySelector("#detalleParticipantes").textContent = encounter.participantes.length
         ? encounter.participantes.join(", ")
         : "Todavía no hay participantes";
+    document.querySelector("#detalleListaEspera").textContent = encounter.listaEspera?.length
+        ? encounter.listaEspera.join(", ")
+        : "Sin personas en espera";
     document.querySelector("#detalleResultado").textContent = encounter.resultado || "";
     document.querySelector("#resultadoRow").hidden = !encounter.resultado;
     document.querySelector("#estado").textContent = encounter.estado.replaceAll("_", " ");
@@ -185,7 +189,9 @@ function renderEncounter(encounter) {
 
 function renderActions(state) {
     actionButtons.replaceChildren();
-    participantForm.hidden = state !== "ABIERTO";
+    const full = currentEncounter && currentEncounter.participantes.length >= currentEncounter.cupoMaximo;
+    participantForm.hidden = state !== "ABIERTO" || full;
+    waitlistForm.hidden = state !== "ABIERTO" || !full;
     resultForm.hidden = state !== "EN_JUEGO";
     editEncounterButton.hidden = !adminAuthorization || state === "FINALIZADO" || state === "CANCELADO";
 
@@ -307,6 +313,7 @@ async function openSelectedEncounter() {
     actionNotice.hidden = true;
     actionNotice.textContent = "";
     participantForm.hidden = true;
+    waitlistForm.hidden = true;
     resultForm.hidden = true;
     resultForm.reset();
     editForm.hidden = true;
@@ -340,6 +347,27 @@ editEncounterButton.addEventListener("click", () => {
     editForm.elements.organizador.value = currentEncounter.organizador;
     editForm.elements.participantes.value = currentEncounter.participantes.join("\n");
     editForm.hidden = false;
+});
+
+waitlistForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentEncounter) return;
+    const button = waitlistForm.querySelector("button[type='submit']");
+    button.disabled = true;
+    try {
+        const participant = new FormData(waitlistForm).get("participante").trim();
+        const encounter = await requestEncounter(`${apiUrl}/${currentEncounter.id}/lista-espera`, {
+            method: "POST",
+            body: JSON.stringify({ participante: participant })
+        });
+        waitlistForm.reset();
+        renderEncounter(encounter);
+        showActionNotice(`${participant} quedó en la lista de espera.`);
+    } catch (error) {
+        showActionNotice(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
 });
 
 document.querySelector("#cancelEditButton").addEventListener("click", () => {

@@ -20,6 +20,7 @@ public class EncuentroDeportivoAssembler {
                 encuentro.getOrganizador(),
                 encuentro.getEstado(),
                 encuentro.getParticipantes(),
+                encuentro.getListaEspera(),
                 encuentro.getResultado()
         );
     }
