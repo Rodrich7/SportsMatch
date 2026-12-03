@@ -19,6 +19,14 @@ const adminLogoutButton = document.querySelector("#adminLogoutButton");
 const adminStatusText = document.querySelector("#adminStatusText");
 const shareEncounterButton = document.querySelector("#shareEncounterButton");
 const downloadCardButton = document.querySelector("#downloadCardButton");
+const profileDialog = document.querySelector("#profileDialog");
+const profileForm = document.querySelector("#profileForm");
+const profileButton = document.querySelector("#profileButton");
+const profileNameInput = document.querySelector("#profileName");
+const profileSportSelect = document.querySelector("#profileSport");
+const profileHistoryList = document.querySelector("#profileHistoryList");
+const profileHistoryEmpty = document.querySelector("#profileHistoryEmpty");
+const profileStorageKey = "sportsmatch.profile.v1";
 let adminAuthorization = null;
 let currentEncounter = null;
 let lookupSequence = 0;
@@ -47,6 +55,53 @@ function clearNotice() {
     notice.hidden = true;
     notice.textContent = "";
     notice.classList.remove("error");
+}
+
+function readProfile() {
+    try {
+        return JSON.parse(localStorage.getItem(profileStorageKey) || "null");
+    } catch {
+        return null;
+    }
+}
+
+async function refreshProfileHistory() {
+    const profile = readProfile();
+    profileHistoryList.replaceChildren();
+    if (!profile?.nombre) {
+        profileHistoryEmpty.textContent = "Guarda tu nombre para ver los encuentros relacionados.";
+        profileHistoryEmpty.hidden = false;
+        return;
+    }
+    profileHistoryEmpty.textContent = "Cargando tu historial…";
+    profileHistoryEmpty.hidden = false;
+    try {
+        const encounters = await requestEncounter(apiUrl);
+        const nombre = profile.nombre.trim().toLocaleLowerCase("es-PE");
+        const history = encounters.filter((encounter) => encounter.organizador?.trim().toLocaleLowerCase("es-PE") === nombre
+            || encounter.participantes.some((participant) => participant.trim().toLocaleLowerCase("es-PE") === nombre));
+        profileHistoryEmpty.textContent = history.length
+            ? `Encuentros como organizador o participante: ${history.length}`
+            : "Aún no hay encuentros asociados con este nombre.";
+        for (const encounter of history) {
+            const item = document.createElement("button");
+            item.className = "profile-history-item";
+            item.type = "button";
+            const label = document.createElement("span");
+            label.textContent = encounter.nombre || `Encuentro ${encounter.id}`;
+            const date = document.createElement("small");
+            date.textContent = new Date(encounter.fechaHora).toLocaleDateString("es-PE", { dateStyle: "medium" });
+            item.append(label, date);
+            item.addEventListener("click", () => {
+                profileDialog.close();
+                lookupId.value = String(encounter.id);
+                openSelectedEncounter();
+            });
+            profileHistoryList.append(item);
+        }
+    } catch (error) {
+        profileHistoryEmpty.textContent = `No se pudo cargar el historial: ${error.message}`;
+    }
 }
 
 async function requestEncounter(url, options = {}) {
@@ -85,6 +140,10 @@ async function loadCatalog() {
         setSelectOptions(createForm.elements.cancha, catalog.canchas, "una cancha");
         setSelectOptions(editForm.elements.deporte, catalog.deportes, "un deporte");
         setSelectOptions(editForm.elements.cancha, catalog.canchas, "una cancha");
+        profileSportSelect.replaceChildren(new Option("Sin preferencia", ""));
+        catalog.deportes.forEach((deporte) => profileSportSelect.add(new Option(deporte.nombre, deporte.nombre)));
+        const profile = readProfile();
+        if (profile?.deporteFavorito) profileSportSelect.value = profile.deporteFavorito;
         actualizarHorariosDisponibles();
     } catch (error) {
         showNotice(`No se pudieron cargar las opciones de deporte y cancha: ${error.message}`, true);
@@ -590,6 +649,43 @@ const ahora = new Date();
 ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
 fechaInput.min = ahora.toISOString().slice(0, 16);
 
+profileButton.addEventListener("click", () => {
+    const profile = readProfile();
+    profileNameInput.value = profile?.nombre || "";
+    profileSportSelect.value = profile?.deporteFavorito || "";
+    profileDialog.showModal();
+    refreshProfileHistory();
+});
+
+document.querySelector("#closeProfileButton").addEventListener("click", () => profileDialog.close());
+
+document.querySelector("#deleteProfileButton").addEventListener("click", () => {
+    localStorage.removeItem(profileStorageKey);
+    profileForm.reset();
+    profileButton.textContent = "Mi perfil";
+    refreshProfileHistory();
+});
+
+profileForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const nombre = profileNameInput.value.trim();
+    if (!nombre) return;
+    const profile = { nombre, deporteFavorito: profileSportSelect.value };
+    localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+    profileButton.textContent = nombre.length > 14 ? `${nombre.slice(0, 12)}…` : nombre;
+    if (!createForm.elements.organizador.value.trim()) createForm.elements.organizador.value = nombre;
+    const participant = document.querySelector("#participante");
+    const waitingParticipant = document.querySelector("#participanteEspera");
+    if (participant && !participant.value) participant.value = nombre;
+    if (waitingParticipant && !waitingParticipant.value) waitingParticipant.value = nombre;
+    if (profile.deporteFavorito && !createForm.elements.deporte.value) {
+        createForm.elements.deporte.value = profile.deporteFavorito;
+        actualizarHorariosDisponibles();
+    }
+    refreshProfileHistory();
+    showNotice("Perfil guardado en este navegador.");
+});
+
 adminLoginButton.addEventListener("click", () => {
     adminLoginError.hidden = true;
     adminLoginError.textContent = "";
@@ -664,6 +760,10 @@ availabilitySelect.addEventListener("change", () => {
     actualizarHoraFin();
 });
 loadCatalog();
+const savedProfile = readProfile();
+if (savedProfile?.nombre) profileButton.textContent = savedProfile.nombre.length > 14
+    ? `${savedProfile.nombre.slice(0, 12)}…`
+    : savedProfile.nombre;
 const sharedEncounterId = new URLSearchParams(window.location.hash.slice(1)).get("encuentro");
 loadEncounterList(sharedEncounterId || "").then(() => {
     if (!sharedEncounterId) return;

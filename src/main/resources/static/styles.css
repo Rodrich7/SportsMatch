@@ -43,6 +43,13 @@ button, input, select, textarea { font: inherit; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
 .dialog-actions .button { padding: 0 14px; }
 .login-error { margin: 0; color: #ffc1c1; font-size: 12px; }
+.profile-dialog { max-height: min(88vh, 820px); overflow-y: auto; }
+.profile-history { padding-top: 8px; border-top: 1px solid var(--border); }
+.profile-history h3 { margin: 0 0 10px; font-size: 15px; }
+.profile-history-list { display: grid; gap: 7px; max-height: 190px; overflow-y: auto; }
+.profile-history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: rgba(5, 15, 30, .55); color: var(--text); text-align: left; cursor: pointer; }
+.profile-history-item:hover { border-color: rgba(105, 168, 255, .55); }
+.profile-history-item small { flex: none; color: var(--accent-bright); }
 
 .page-shell { width: min(1120px, 88vw); margin: 0 auto; }
 .intro { padding: 58px 0 40px; animation: rise-in .55s ease-out both; }

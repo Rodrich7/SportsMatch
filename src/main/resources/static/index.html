@@ -16,6 +16,7 @@
     </a>
     <div class="topbar-actions">
         <span id="adminStatus" class="api-status"><span class="status-dot"></span><span id="adminStatusText">Modo público</span></span>
+        <button id="profileButton" class="button button-secondary" type="button">Mi perfil</button>
         <button id="adminLoginButton" class="button button-secondary" type="button">Acceso administrador</button>
         <button id="adminLogoutButton" class="button button-secondary" type="button" hidden>Cerrar sesión</button>
     </div>
@@ -47,6 +48,32 @@
             <div class="dialog-actions">
                 <button id="adminCancelButton" class="button button-secondary" type="button">Cancelar</button>
                 <button class="button button-primary" type="submit">Ingresar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="profileDialog" class="admin-dialog profile-dialog">
+        <form id="profileForm" class="admin-login-form">
+            <p class="eyebrow">TU ESPACIO DEPORTIVO</p>
+            <h2>Mi perfil</h2>
+            <p class="dialog-copy">Guarda tu nombre en este navegador. Tu historial se obtiene de los encuentros en los que organizas o participas.</p>
+            <label class="field">
+                <span>Tu nombre</span>
+                <input id="profileName" name="nombre" maxlength="100" autocomplete="name" required>
+            </label>
+            <label class="field">
+                <span>Deporte favorito</span>
+                <select id="profileSport" name="deporteFavorito"><option value="">Sin preferencia</option></select>
+            </label>
+            <button class="button button-primary" type="submit">Guardar perfil</button>
+            <section class="profile-history">
+                <h3>Mi historial</h3>
+                <p id="profileHistoryEmpty" class="dialog-copy">Guarda tu nombre para ver los encuentros relacionados.</p>
+                <div id="profileHistoryList" class="profile-history-list"></div>
+            </section>
+            <div class="dialog-actions">
+                <button id="deleteProfileButton" class="button button-secondary" type="button">Borrar perfil de este navegador</button>
+                <button id="closeProfileButton" class="button button-secondary" type="button">Cerrar</button>
             </div>
         </form>
     </dialog>
